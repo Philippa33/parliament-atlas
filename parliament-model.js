@@ -27,6 +27,9 @@ const Atlas = (() => {
     return totals;
   };
   const nightOn = s => s.night === 'simple' || s.night === 'detailed';
+  // 图上固定文案的出厂默认：报头随模板变化，清空即隐藏。
+  const brandDefault = t => t==='flash'?'议会快讯  /  NEWS FLASH':t==='brief'?'议会观察  /  DATA BRIEF':'议席图志  /  PARLIAMENT ATLAS';
+  const brandRightDefault = t => t==='chart'?'':'PARLIAMENT ATLAS';
   // 开票统计：chamber 为全院席数；called = total - held；undecided 含 recount。
   const nightInfo = s => {
     const chamber = Math.max(s.chamber || 0, groupsTotal(s.groups));
@@ -170,7 +173,7 @@ const Atlas = (() => {
   function normalize(raw) {
     if (!raw || !Array.isArray(raw.groups || raw.parties)) throw Error('项目没有分组列表。');
     const out={...defaults};
-    for (const k of ['title','subtitle','lead','article','credit','preset','snapshot','asOf','note']) out[k]=text(raw[k],k==='article'?600:360);
+    for (const k of ['title','subtitle','lead','article','credit','brand','brandRight','articleHead','sourceText','modeText','preset','snapshot','asOf','note']) out[k]=text(raw[k],k==='article'?600:360);
     for (const k of ['showLegend','showMajority','showCenter','highlight','showVacant','showNames','transparent','manual','modified']) if (typeof raw[k]==='boolean') out[k]=raw[k];
     for (const [k,choices] of Object.entries({layout:layouts,shape:['circle','rounded','square'],colorBy:['party','district','side'],template:['chart','flash','brief'],view:['diagram','real'],night:['off','simple','detailed'],compare:['off','prev','before','snapshot'],
       titleFont:Atlas_fonts,bodyFont:Atlas_fonts,panelFont:Atlas_fonts})) if(choices.includes(raw[k])) out[k]=raw[k];
@@ -180,6 +183,10 @@ const Atlas = (() => {
     out.rows=Math.floor(out.rows);out.blocks=Math.floor(out.blocks);
     out.source=url(raw.source);
     out.bg=color(raw.bg,defaults.bg);
+    if(raw.brand===undefined)out.brand=brandDefault(out.template);
+    if(raw.brandRight===undefined)out.brandRight=brandRightDefault(out.template);
+    if(raw.articleHead===undefined)out.articleHead='背景与解读';
+    if(raw.sourceText===undefined)out.sourceText=out.source?'数据来源：'+new URL(out.source).hostname:'';
     const ids=new Set();
     out.groups=(raw.groups||raw.parties).slice(0,500).map((g,i)=>{
       const key=text(g?.id||'p'+i,70), gId=!ids.has(key)?key:id();
@@ -187,8 +194,8 @@ const Atlas = (() => {
       const base={id:gId,name:text(g?.name||'未命名',100),total:count(g?.total ?? g?.seats),color:color(g?.color,colors[i%colors.length]),side:Object.hasOwn(sides,g?.side)?g.side:'cross',coalition:!!g?.coalition};
       base.held=Math.min(count(g?.held||0),base.total);
       base.certified=Math.min(count(g?.certified||0),base.total-base.held);
-      base.prev=Number.isFinite(+g?.prev)?count(g.prev):null;
-      base.before=Number.isFinite(+g?.before)?count(g.before):null;
+      base.prev=(g?.prev!=null&&g?.prev!==''&&Number.isFinite(+g.prev))?count(g.prev):null;
+      base.before=(g?.before!=null&&g?.before!==''&&Number.isFinite(+g.before))?count(g.before):null;
       return base;
     });
     if(groupsTotal(out.groups)>MAX) throw Error('席数上限为 5000。');
@@ -213,5 +220,5 @@ const Atlas = (() => {
     return s;
   }
 
-  return {MAX,colors,sides,defaults,clone,number,count,color,text,url,id,groupsTotal,seat,pending,occupied,reconcile,automatic,rebuild,normalize,fill,nightOn,nightInfo};
+  return {MAX,colors,sides,defaults,clone,number,count,color,text,url,id,groupsTotal,seat,pending,occupied,reconcile,automatic,rebuild,normalize,fill,nightOn,nightInfo,brandDefault,brandRightDefault};
 })();

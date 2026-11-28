@@ -7,7 +7,7 @@ for(const [id,entry] of Object.entries(official)) if(!presets.has(id) && entry.p
 presets.set('blank',{id:'blank',group:'示例',title:'自定义议会',layout:'grid',parties:[]});
 const options=(items)=>items.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
 const sourceTypes={election:'正式选举 / 组成结果',reference:'现有预设 · 参考资料',current:'官方在任组成'};
-const traits=['template','titleFont','bodyFont','panelFont','bg','transparent','scale','showLegend','showMajority','showCenter','highlight','shape','size'];
+const traits=['template','titleFont','bodyFont','panelFont','bg','transparent','scale','showLegend','showMajority','showCenter','highlight','shape','size','brand','brandRight'];
 let state, selection=new Set(), undo=[], proof, activeTab='race', tool='', drag, groupDrag, fontRequest=0;
 
 function versions(id){
@@ -21,9 +21,11 @@ function fromPreset(id,version,view='diagram'){
   const [snapshot,data]=list.find(([v])=>v===version)||list[0];
   const groups=data.parties.map(([name,total,color,side,coalition],i)=>({id:'p'+i,name,total,color,side,coalition:!!coalition}));
   const defaults={us_house:'split',us_senate:'split',au_hor:'horseshoe',au_senate:'horseshoe',nz_hor:'horseshoe',br_chamber:'classroom'};
-  const s=Atlas.normalize({...Atlas.defaults,...data,groups,layout:defaults[id]||data.layout||p.layout,title:p.title,preset:id,snapshot,modified:id==='blank'});
-  if(view==='real'&&data.seats){
-    s.view='real'; s.radius=data.radius;
+  const real=view==='real'&&data.seats;
+  const s=Atlas.normalize({...Atlas.defaults,...data,groups,layout:defaults[id]||data.layout||p.layout,title:p.title,preset:id,snapshot,modified:id==='blank',view:real?'real':'diagram'});
+  if(real){
+    s.view='real';
+    if(data.radius)s.radius=data.radius;
     s.seats=data.seats.map(([id,x,y,i,name,district])=>({id:String(id),x,y,g:i===null?null:'p'+i,name:name||'',district:district||''}));
   }
   return s;
@@ -55,9 +57,16 @@ function loadPreset(id,snapshot,view){
     subtitle:source?.subtitle||'',
     lead:source?.lead||'',
     article:source?.article||'',
-    credit:source?.credit||''
+    credit:source?.credit||'',
+    asOf:source?.asOf||'',
+    note:source?.note||'',
+    brand:Atlas.brandDefault(state.template),
+    brandRight:Atlas.brandRightDefault(state.template),
+    articleHead:'背景与解读',
+    sourceText:state.source?'数据来源：'+new URL(state.source).hostname:'',
+    modeText:''
   };
-  const written=['title','subtitle','lead','article','credit'].some(k=>state[k]!==baseline[k]);
+  const written=['title','subtitle','lead','article','credit','asOf','note','brand','brandRight','articleHead','sourceText','modeText'].some(k=>state[k]!==baseline[k]);
   if((state.modified||state.manual||written)&&!(state.preset==='blank'&&!state.groups.length&&!state.seats.length&&!written)){
     if(!confirm('切换资料会替换当前工作稿。继续？（本次会话内可以撤销。）')){syncSource();return;}
   }
@@ -291,7 +300,7 @@ for(const b of $$('[data-tab]')) b.onclick=()=>{
   for(const pane of $$('[data-pane]')) pane.hidden=pane.dataset.pane!==activeTab;
   tool='';render();
 };
-const textSettings=['title','subtitle','article','lead','credit'];
+const textSettings=['title','subtitle','article','lead','credit','brand','brandRight','modeText','asOf','note','sourceText','articleHead'];
 for(const el of $$('[data-setting]')){
   const k=el.dataset.setting;
   if(textSettings.includes(k)){
@@ -339,6 +348,13 @@ for(const el of $$('[data-setting]')){
     });
     else if(k==='compare'||k==='compareSnapshot') commit({...Atlas.clone(state),[k]:value},{dirty:false});
     else if(k==='scale'){state={...state,scale:value};dimensions();save();}
+    else if(k==='template'){
+      const next=Atlas.clone(state);
+      if(next.brand===Atlas.brandDefault(next.template))next.brand=Atlas.brandDefault(value);
+      if(next.brandRight===Atlas.brandRightDefault(next.template))next.brandRight=Atlas.brandRightDefault(value);
+      next.template=value;
+      commit(next,{dirty:false});
+    }
     else commit({...Atlas.clone(state),[k]:value},{dirty:false,full:false});
   };
   el.addEventListener(k==='scale'?'input':'change',apply);
@@ -615,7 +631,7 @@ box.onkeydown=e=>{
 const blob=(text,type)=>new Blob([text],{type});
 function download(file,extension,name=state.title){
   const href=URL.createObjectURL(file), a=document.createElement('a');
-  a.href=href;a.download=(name||'parliament').replace(/[\\/:*?"<>|\s]+/g,'_')+'.'+extension;
+  a.href=href;a.download=((name||'parliament').replace(/[\\/:*?"<>|\s]+/g,'_').replace(/[\x00-\x1f\x7f]/g,'').replace(/^\.+/,'')||'parliament')+'.'+extension;
   a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
 }
 $('#saveJson').onclick=()=>download(blob(JSON.stringify(state,null,2),'application/json'),'json');

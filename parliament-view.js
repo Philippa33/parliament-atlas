@@ -131,11 +131,11 @@ const Proof = (() => {
     function rule(at=y,color=line,weight=1){add(`<path d="M${pad} ${f(at)}H${width-pad}" fill="none" stroke="${color}" stroke-width="${weight}"/>`);}
     if(news){
       rule(y-25,accent,5);
-      label(brief?'议会观察  /  DATA BRIEF':'议会快讯  /  NEWS FLASH',pad,y,{size:17,fill:accent,spacing:2});
-      label('PARLIAMENT ATLAS',width-pad,y,{size:13,fill:muted,anchor:'end',spacing:1.5});
+      if(s.brand)label(s.brand,pad,y,{size:17,fill:accent,spacing:2});
+      if(s.brandRight)label(s.brandRight,width-pad,y,{size:13,fill:muted,anchor:'end',spacing:1.5});
       y+=21;
     }else{
-      label('议席图志  /  PARLIAMENT ATLAS',pad,y,{size:14,fill:accent,spacing:2});
+      if(s.brand)label(s.brand,pad,y,{size:14,fill:accent,spacing:2});
       y+=19;
     }
     paragraph(s.title||'未命名议会',{size:news?67:59,font:s.titleFont,leading:1.18});
@@ -145,7 +145,7 @@ const Proof = (() => {
     y+=13;
     rule();
     y+=36;
-    const mode=s.modified?'自定义（非官方）':s.view==='real'?'官方实座快照':s.preset==='demo'?'虚构示例':s.snapshot==='reference'?'参考资料 · 席位示意图':'席位示意图';
+    const mode=s.modeText||(s.modified?'自定义（非官方）':s.view==='real'?'官方实座快照':s.preset==='demo'?'虚构示例':s.snapshot==='reference'?'参考资料 · 席位示意图':'席位示意图');
     label(mode,pad,y,{size:16,fill:accent});
     y+=8;
     if(s.asOf) {
@@ -278,16 +278,18 @@ const Proof = (() => {
     }
     if(brief && s.article){
       rule(y);y+=17;
-      label('背景与解读',pad,y+19,{size:19,fill:accent});
-      y+=30;paragraph(s.article,{size:19});y+=18;
+      if(s.articleHead){label(s.articleHead,pad,y+19,{size:19,fill:accent});y+=30;}
+      else y+=8;
+      paragraph(s.article,{size:19});y+=18;
     }
-    if(s.source || s.credit || news){
+    if(s.sourceText || s.note || s.credit){
       rule(y);y+=13;
-      const domain=s.source?new URL(s.source).hostname:'';
-      if(domain)add(`<a href="${xml(s.source)}">`);
-      paragraph(domain?'数据来源：'+domain:'数据来源：自定义 / 示例',{size:14,fill:muted});
-      if(domain)add('</a>');
-      if(s.note){y+=4;paragraph(s.note,{size:13,fill:muted});}
+      if(s.sourceText){
+        if(s.source)add(`<a href="${xml(s.source)}">`);
+        paragraph(s.sourceText,{size:14,fill:muted});
+        if(s.source)add('</a>');
+      }
+      if(s.note){if(s.sourceText)y+=4;paragraph(s.note,{size:13,fill:muted});}
       if(s.credit)paragraph(s.credit,{size:14,fill:muted});
     }
     const height=Math.ceil(Math.max(news?1000:460,y+26));
@@ -303,17 +305,22 @@ const Proof = (() => {
     const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);
   });
   const cache=new Map();
+  // 兼容不支持 AbortSignal.timeout 的浏览器。
+  const timeout=ms=>{
+    if(AbortSignal.timeout)return AbortSignal.timeout(ms);
+    const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),ms);return ctrl.signal;
+  };
   async function subset(key,chars) {
     const [name,,weight]=fonts[key];
     const signature=key+':'+chars;
     if(!cache.has(signature)) cache.set(signature,(async()=>{
       const url=new URL('https://fonts.googleapis.com/css2');
       url.search=new URLSearchParams({family:`${name}:wght@${weight}`,text:chars,display:'swap'});
-      const res=await fetch(url,{signal:AbortSignal.timeout(7000)});
+      const res=await fetch(url,{signal:timeout(7000)});
       if(!res.ok) throw Error('字体 CSS');
       const css=await res.text(), link=css.match(/url\((https:[^)\s]+)\)/)?.[1];
       if(!link) throw Error('字体资源');
-      const file=await fetch(link,{signal:AbortSignal.timeout(7000)});
+      const file=await fetch(link,{signal:timeout(7000)});
       if(!file.ok) throw Error('字体下载');
       const data=await toData(await file.blob());
       const range=[...chars].map(c=>'U+'+c.codePointAt(0).toString(16)).join(',');

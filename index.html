@@ -89,7 +89,16 @@
       <div class="pair"><label class="field">标题字<select class="font-select" data-setting="titleFont"></select></label><label class="field">正文 / 图例<select class="font-select" data-setting="bodyFont"></select></label></div>
       <div class="pair"><label class="field">编辑面板字体<select class="font-select" data-setting="panelFont"></select></label><label class="field">纸面颜色<input type="color" data-setting="bg"></label></div>
       <div class="actions"><label class="check"><input type="checkbox" data-setting="showLegend"> 图例</label><label class="check"><input type="checkbox" data-setting="showMajority"> 纸面统计</label><label class="check"><input type="checkbox" data-setting="showCenter"> 圆心总数</label><label class="check"><input type="checkbox" data-setting="highlight"> 突出联盟</label><label class="check"><input type="checkbox" data-setting="transparent"> 透明底</label></div>
-      <label class="field">来源补注<input type="text" maxlength="280" data-setting="credit"></label>
+      <details><summary>图上文字 · 报头与落款（清空即隐藏）</summary>
+        <label class="field">报头 · 左上<input type="text" maxlength="100" data-setting="brand"></label>
+        <label class="field">报头 · 右上（仅竖版）<input type="text" maxlength="100" data-setting="brandRight"></label>
+        <label class="field">类型标注（留空则自动）<input type="text" maxlength="100" data-setting="modeText" placeholder="自动：席位示意图 / 自定义（非官方）等"></label>
+        <label class="field">数据日期<input type="text" maxlength="100" data-setting="asOf"></label>
+        <label class="field">数据来源行<input type="text" maxlength="280" data-setting="sourceText"></label>
+        <label class="field">数据注记<input type="text" maxlength="280" data-setting="note"></label>
+        <label class="field">来源补注<input type="text" maxlength="280" data-setting="credit"></label>
+        <label class="field">背景小节标题<input type="text" maxlength="100" data-setting="articleHead"></label>
+      </details>
     </section>
     <details class="project"><summary>项目文件</summary><div class="actions"><button id="saveJson">保存 JSON</button><button id="loadJson">载入 JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div></details>
   </aside>
