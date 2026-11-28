@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>议会席位图生成器</title>
+<style>
+:root{--bd:#e3e5e8;--fg:#1f2328;--mut:#6b7280;--acc:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--fg);background:#f5f6f8;display:flex;height:100vh;overflow:hidden}
+#panel{width:460px;min-width:460px;background:#fff;border-right:1px solid var(--bd);overflow-y:auto;padding:16px 18px}
+#preview{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:24px}
+#out{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:8px;box-shadow:0 1px 3px rgba(0,0,0,.05);max-width:100%}
+#out svg{max-width:100%;height:auto;display:block}
+h1{font-size:18px;margin:0 0 14px}
+h2{font-size:13px;color:var(--mut);margin:20px 0 8px;font-weight:600;border-top:1px solid var(--bd);padding-top:14px}
+label{font-size:13px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.row>label.k{width:64px;color:var(--mut)}
+input[type=text],input[type=number],select,textarea{border:1px solid var(--bd);border-radius:5px;padding:5px 7px;font:inherit;font-size:13px}
+input[type=range]{flex:1}
+button{border:1px solid var(--bd);background:#fff;border-radius:5px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.pri:hover{opacity:.9;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:3px 2px;text-align:left}
+th{color:var(--mut);font-weight:500;font-size:12px}
+td input[type=text]{width:100%}
+td input[type=number]{width:64px}
+td input[type=color]{width:28px;height:26px;padding:0;border:none;background:none;cursor:pointer}
+td select{padding:4px 2px}
+td button{padding:2px 6px}
+.stat{font-size:13px;background:#f5f6f8;border-radius:6px;padding:8px 10px;line-height:1.8;margin-top:10px}
+.ok{color:#15803d;font-weight:600}.no{color:#b91c1c;font-weight:600}
+.note{font-size:12px;color:var(--mut)}
+#bulk{width:100%;height:140px;display:none;margin:8px 0;font-family:Consolas,monospace}
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>议会席位图生成器</h1>
+  <div class="row"><label class="k">预设</label>
+    <select id="preset" style="flex:1">
+      <option value="">— 载入预设 —</option>
+      <option value="demo">示例议会（虚构）</option>
+      <option value="de2025">德国联邦议院（2025 选举）</option>
+      <option value="uk2024">英国下议院（2024 大选）</option>
+    </select></div>
+  <div class="row"><label class="k">标题</label><input type="text" data-k="title" style="flex:1"></div>
+  <div class="row"><label class="k">副标题</label><input type="text" data-k="subtitle" style="flex:1"></div>
+
+  <h2>政党与席位</h2>
+  <table id="ptable"><thead><tr><th></th><th>名称</th><th>席位</th><th>阵营</th><th title="计入执政联盟">联盟</th><th></th></tr></thead><tbody></tbody></table>
+  <div class="row" style="margin-top:8px"><button id="add">+ 添加政党</button><button id="bulkBtn">批量编辑</button><button id="sortBtn">按席位排序</button></div>
+  <textarea id="bulk" placeholder="每行一个：名称, 席位, 颜色, 阵营&#10;例：工党, 411, #E4003B, 执政"></textarea>
+  <div class="row" id="bulkActs" style="display:none"><button class="pri" id="bulkApply">应用</button><button id="bulkCancel">取消</button><span class="note">阵营：执政 / 反对 / 中立 / 议长</span></div>
+  <div class="stat" id="stats"></div>
+  <p class="note">列表顺序 = 半圆图中从左到右的顺序。“阵营”用于对峙式布局；勾选“联盟”可计算是否过半。</p>
+
+  <h2>布局</h2>
+  <div class="row"><label class="k">类型</label>
+    <select data-k="layout"><option value="hemicycle">半圆形（大陆式）</option><option value="westminster">对峙式（威斯敏斯特）</option></select></div>
+  <div id="hemiOpts">
+    <div class="row"><label class="k">弧度</label><input type="range" min="90" max="340" step="5" data-k="arc"><span data-v="arc"></span>°</div>
+    <div class="row"><label class="k">内圈半径</label><input type="range" min="0.1" max="0.7" step="0.05" data-k="inner"><span data-v="inner"></span></div>
+  </div>
+  <div class="row"><label class="k">排数</label><input type="number" min="0" max="60" data-k="rows" style="width:70px"><span class="note">0 = 自动</span></div>
+  <div class="row"><label class="k">座位大小</label><input type="range" min="0.4" max="1" step="0.05" data-k="size"><span data-v="size"></span></div>
+  <div class="row"><label class="k">座位形状</label>
+    <select data-k="shape"><option value="circle">圆形</option><option value="rounded">圆角方形</option><option value="square">方形</option></select></div>
+
+  <h2>显示</h2>
+  <div class="row">
+    <label><input type="checkbox" data-k="showLegend"> 图例</label>
+    <label><input type="checkbox" data-k="showCenter"> 中心总数</label>
+    <label><input type="checkbox" data-k="showMajority"> 过半数说明</label>
+    <label><input type="checkbox" data-k="highlight"> 突出联盟</label>
+  </div>
+  <div class="row"><label class="k">背景色</label><input type="color" data-k="bg"><label><input type="checkbox" data-k="transparent"> 透明背景</label></div>
+
+  <h2>导出</h2>
+  <div class="row"><button class="pri" id="png">导出 PNG</button><button id="svg">导出 SVG</button><button id="json">保存 JSON</button><button id="loadJson">载入 JSON</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+  <div class="row"><button id="reset">重置为示例</button></div>
+  <p class="note">数据自动保存在本浏览器中。预设为选举当时的结果，仅作示例，请自行核对。</p>
+</div>
+<div id="preview"><div id="out"></div></div>
+
+<script>
+const PRESETS = {
+  demo: { title: '示例议会', subtitle: '虚构数据 · 共 450 席', layout: 'hemicycle', parties: [
+    { name: '左翼党', seats: 42, color: '#b5179e', side: 'opp' },
+    { name: '社会民主党', seats: 118, color: '#e63946', side: 'gov', coalition: true },
+    { name: '绿党', seats: 57, color: '#2a9d8f', side: 'gov', coalition: true },
+    { name: '自由党', seats: 36, color: '#f4a261', side: 'cross' },
+    { name: '保守党', seats: 131, color: '#1d3557', side: 'opp' },
+    { name: '右翼党', seats: 66, color: '#457b9d', side: 'opp' }
+  ]},
+  de2025: { title: '德国联邦议院', subtitle: '2025 年联邦议院选举结果 · 630 席', layout: 'hemicycle', parties: [
+    { name: '左翼党', seats: 64, color: '#be3075', side: 'opp' },
+    { name: '社民党 SPD', seats: 120, color: '#e3000f', side: 'gov', coalition: true },
+    { name: '绿党', seats: 85, color: '#1aa037', side: 'opp' },
+    { name: 'SSW', seats: 1, color: '#003c8f', side: 'opp' },
+    { name: '联盟党 CDU/CSU', seats: 208, color: '#252422', side: 'gov', coalition: true },
+    { name: '德国选择党 AfD', seats: 152, color: '#009ee0', side: 'opp' }
+  ]},
+  uk2024: { title: '英国下议院', subtitle: '2024 年大选结果 · 650 席', layout: 'westminster', parties: [
+    { name: '工党', seats: 411, color: '#e4003b', side: 'gov', coalition: true },
+    { name: '保守党', seats: 121, color: '#0087dc', side: 'opp' },
+    { name: '自由民主党', seats: 72, color: '#faa61a', side: 'opp' },
+    { name: '苏格兰民族党', seats: 9, color: '#fdf38e', side: 'opp' },
+    { name: '新芬党', seats: 7, color: '#326760', side: 'opp' },
+    { name: '英国改革党', seats: 5, color: '#12b6cf', side: 'opp' },
+    { name: '民主统一党', seats: 5, color: '#d46a4c', side: 'opp' },
+    { name: '绿党', seats: 4, color: '#02a95b', side: 'opp' },
+    { name: '威尔士党', seats: 4, color: '#005b54', side: 'opp' },
+    { name: '社会民主工党', seats: 2, color: '#2aa82c', side: 'opp' },
+    { name: '联盟党', seats: 1, color: '#f6cb2f', side: 'opp' },
+    { name: '阿尔斯特统一党', seats: 1, color: '#48a5ee', side: 'opp' },
+    { name: '传统统一之声', seats: 1, color: '#0c3a6a', side: 'opp' },
+    { name: '无党派', seats: 6, color: '#aaaaaa', side: 'cross' },
+    { name: '议长', seats: 1, color: '#555555', side: 'speaker' }
+  ]}
+};
+
+const DEFAULTS = {
+  title: '', subtitle: '', layout: 'hemicycle', arc: 180, inner: 0.35, rows: 0, size: 0.85,
+  shape: 'circle', showLegend: true, showCenter: true, showMajority: true, highlight: false,
+  bg: '#ffffff', transparent: false, parties: []
+};
+const PALETTE = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6', '#bfef45', '#469990', '#9a6324', '#800000', '#808000', '#000075', '#a9a9a9'];
+const SIDES = [['gov', '执政方'], ['opp', '反对方'], ['cross', '中立席'], ['speaker', '议长']];
+const SIDE_TEXT = { gov: '执政', opp: '反对', cross: '中立', speaker: '议长' };
+const SIDE_ALIAS = { '执政': 'gov', '执政方': 'gov', '政府': 'gov', 'gov': 'gov', '反对': 'opp', '反对方': 'opp', '在野': 'opp', 'opp': 'opp',
+  '中立': 'cross', '中立席': 'cross', 'cross': 'cross', '议长': 'speaker', 'speaker': 'speaker' };
+const SVG_FONT = "'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif";
+const KEY = 'parliament-chart-v1';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const r2 = v => Math.round(v * 100) / 100;
+
+let state = load();
+let lastSVG = '', lastSize = [0, 0];
+
+function fromPreset(k) { return { ...DEFAULTS, ...JSON.parse(JSON.stringify(PRESETS[k])) }; }
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.parties)) return { ...DEFAULTS, ...s };
+  } catch (e) {}
+  return fromPreset('demo');
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+// ---------- 布局算法 ----------
+// 半圆：多排同心弧，每排座位数与半径成正比，再按角度从左到右排序分配给各党
+function layoutHemicycle(N, arcDeg, inner, rowsOverride) {
+  const A = arcDeg * Math.PI / 180;
+  const radii = k => k === 1 ? [1] : Array.from({ length: k }, (_, j) => inner + (1 - inner) * j / (k - 1));
+  const pitch = k => k === 1 ? (1 - inner) : (1 - inner) / (k - 1);
+  const caps = k => { const d = pitch(k); return radii(k).map(r => Math.floor(A * r / d) + 1); };
+  const forced = rowsOverride > 0;
+  let k = forced ? rowsOverride : 1;
+  if (!forced) while (k < 200 && caps(k).reduce((a, b) => a + b, 0) < N) k++;
+  const rs = radii(k), cap = caps(k), d = pitch(k);
+  const sumR = rs.reduce((a, b) => a + b, 0);
+  const n = rs.map(r => Math.floor(N * r / sumR));
+  const rem = N - n.reduce((a, b) => a + b, 0);
+  const order = rs.map((r, j) => [N * r / sumR - n[j], j]).sort((a, b) => b[0] - a[0]);
+  for (let i = 0; i < rem; i++) n[order[i % k][1]]++;
+  if (!forced) {
+    let over = 0;
+    for (let j = 0; j < k; j++) if (n[j] > cap[j]) { over += n[j] - cap[j]; n[j] = cap[j]; }
+    for (let j = k - 1; j >= 0 && over > 0; j--) { const t = Math.min(cap[j] - n[j], over); n[j] += t; over -= t; }
+  }
+  let minSp = d;
+  const seats = [];
+  for (let j = 0; j < k; j++) {
+    const r = rs[j], m = n[j];
+    if (m <= 0) continue;
+    if (m > 1) minSp = Math.min(minSp, A * r / (m - 1));
+    for (let s = 0; s < m; s++) {
+      const th = m === 1 ? Math.PI / 2 : (Math.PI / 2 + A / 2) - A * s / (m - 1);
+      seats.push({ x: r * Math.cos(th), y: -r * Math.sin(th), th, r });
+    }
+  }
+  seats.sort((a, b) => (b.th - a.th) || (a.r - b.r));
+  return { seats, seatR: minSp / 2, rows: k };
+}
+
+// 对峙式：执政方在上、反对方在下（按列填充），中立席在右端，议长在左端
+function layoutWestminster(parties, rowsOverride) {
+  const seq = side => {
+    const out = [];
+    parties.forEach((p, i) => { if ((p.side || 'opp') === side) for (let s = 0; s < p.seats; s++) out.push(i); });
+    return out;
+  };
+  const gov = seq('gov'), opp = seq('opp'), cross = seq('cross'), spk = seq('speaker');
+  const maxSide = Math.max(gov.length, opp.length, 1);
+  const rows = rowsOverride > 0 ? rowsOverride : Math.max(1, Math.ceil(Math.sqrt(maxSide / 6)));
+  const gap = 1.5, x0 = spk.length ? 2 : 0, seats = [];
+  gov.forEach((p, i) => seats.push({ x: x0 + Math.floor(i / rows), y: -(gap / 2 + 0.5 + i % rows), p }));
+  opp.forEach((p, i) => seats.push({ x: x0 + Math.floor(i / rows), y: gap / 2 + 0.5 + i % rows, p }));
+  if (cross.length) {
+    const cols = Math.ceil(maxSide / rows), cr = Math.min(cross.length, rows * 2), cx = x0 + cols + 1.5;
+    cross.forEach((p, i) => seats.push({ x: cx + Math.floor(i / cr), y: (i % cr) - (cr - 1) / 2, p }));
+  }
+  spk.forEach((p, i) => seats.push({ x: -i, y: 0, p }));
+  return { seats, seatR: 0.5, rows };
+}
+
+// ---------- 渲染 ----------
+function lum(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return 1;
+  const v = parseInt(m[1], 16);
+  return (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255;
+}
+const measureCtx = document.createElement('canvas').getContext('2d');
+function textW(s, size, bold) {
+  measureCtx.font = `${bold ? 'bold ' : ''}${size}px ${SVG_FONT}`;
+  return measureCtx.measureText(s).width;
+}
+
+function renderChart() {
+  const S = state;
+  document.querySelectorAll('[data-v]').forEach(s => s.textContent = S[s.dataset.v]);
+  const parties = S.parties.map((p, i) => ({ ...p, seats: Math.max(0, parseInt(p.seats) || 0), i })).filter(p => p.seats > 0);
+  const N = parties.reduce((a, p) => a + p.seats, 0);
+  const maj = Math.floor(N / 2) + 1, sup = Math.ceil(N * 2 / 3);
+  const hasCoal = parties.some(p => p.coalition);
+  const coal = parties.filter(p => p.coalition).reduce((a, p) => a + p.seats, 0);
+
+  let st = `总席位 <b>${N}</b> · 过半数 <b>${maj}</b> · 三分之二 <b>${sup}</b>`;
+  if (hasCoal) {
+    st += `<br>联盟合计 <b>${coal}</b> 席（${N ? (coal / N * 100).toFixed(1) : 0}%）— `
+      + (coal >= maj ? '<span class="ok">达到过半数</span>' : `<span class="no">未过半，还差 ${maj - coal} 席</span>`)
+      + (coal >= sup ? ' · <span class="ok">达到三分之二</span>' : '');
+  }
+  const out = $('#out');
+  if (N === 0 || N > 5000) {
+    $('#stats').innerHTML = st;
+    out.innerHTML = `<div class="note" style="padding:40px">${N === 0 ? '暂无席位，请在左侧添加政党。' : '席位数超过 5000，暂不绘制。'}</div>`;
+    lastSVG = '';
+    return;
+  }
+
+  const hemi = S.layout !== 'westminster';
+  let L;
+  if (hemi) {
+    L = layoutHemicycle(N, S.arc, S.inner, S.rows);
+    let k = 0;
+    parties.forEach((p, pi) => { for (let s = 0; s < p.seats; s++) L.seats[k++].p = pi; });
+  } else {
+    L = layoutWestminster(parties, S.rows);
+  }
+  $('#stats').innerHTML = st + `<br><span class="note">当前布局：${L.rows} 排</span>`;
+
+  // 边界与缩放
+  const R = L.seatR;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const s of L.seats) {
+    minX = Math.min(minX, s.x); maxX = Math.max(maxX, s.x);
+    minY = Math.min(minY, s.y); maxY = Math.max(maxY, s.y);
+  }
+  minX -= R; maxX += R; minY -= R; maxY += R;
+  if (hemi && S.showCenter) {
+    minX = Math.min(minX, -0.2); maxX = Math.max(maxX, 0.2);
+    minY = Math.min(minY, -0.3); maxY = Math.max(maxY, 0.05);
+  }
+  const bw = maxX - minX, bh = maxY - minY;
+  const sc = Math.min(860 / bw, 500 / bh, 20 / R);
+  const chartW = bw * sc, chartH = bh * sc;
+
+  const dark = !S.transparent && lum(S.bg) < 0.5;
+  const fg = dark ? '#f3f4f6' : '#1f2328', mut = dark ? '#9ca3af' : '#6b7280';
+  const pad = 28;
+  const W = Math.ceil(Math.max(chartW, 560) + pad * 2), cw = W - pad * 2;
+  const dim = p => S.highlight && hasCoal && !p.coalition;
+
+  let body = '', y = pad;
+  if (S.title) { body += `<text x="${W / 2}" y="${y + 24}" text-anchor="middle" font-size="24" font-weight="700" fill="${fg}">${esc(S.title)}</text>`; y += 36; }
+  if (S.subtitle) { body += `<text x="${W / 2}" y="${y + 15}" text-anchor="middle" font-size="14" fill="${mut}">${esc(S.subtitle)}</text>`; y += 26; }
+  if (S.title || S.subtitle) y += 12;
+
+  // 座位
+  const ox = pad + (cw - chartW) / 2, oy = y;
+  const tx = x => ox + (x - minX) * sc, ty = v => oy + (v - minY) * sc;
+  const rr = R * sc * S.size;
+  const shape = (x, v) => {
+    if (S.shape === 'circle') return `<circle cx="${r2(x)}" cy="${r2(v)}" r="${r2(rr)}"/>`;
+    const rx = S.shape === 'rounded' ? ` rx="${r2(rr * 0.35)}"` : '';
+    return `<rect x="${r2(x - rr)}" y="${r2(v - rr)}" width="${r2(2 * rr)}" height="${r2(2 * rr)}"${rx}/>`;
+  };
+  const groups = parties.map(() => []);
+  for (const s of L.seats) groups[s.p].push(shape(tx(s.x), ty(s.y)));
+  parties.forEach((p, pi) => {
+    body += `<g fill="${esc(p.color)}"${dim(p) ? ' opacity="0.2"' : ''}><title>${esc(p.name)} ${p.seats}</title>${groups[pi].join('')}</g>`;
+  });
+  if (hemi && S.showCenter) {
+    const fs = Math.max(14, Math.min(S.inner * sc * 0.42, 60));
+    const cy = S.arc > 200 ? ty(0) + fs * 0.35 : ty(0) - fs * 0.15;
+    body += `<text x="${r2(tx(0))}" y="${r2(cy)}" text-anchor="middle" font-size="${r2(fs)}" font-weight="700" fill="${fg}">${N}</text>`;
+  }
+  y += chartH;
+
+  if (S.showMajority) {
+    y += 28;
+    let t = `总席位 ${N} · 过半数 ${maj}`;
+    if (hasCoal) t += ` · 联盟 ${coal} 席`;
+    body += `<text x="${W / 2}" y="${y}" text-anchor="middle" font-size="13" fill="${mut}">${esc(t)}</text>`;
+    y += 4;
+  }
+
+  // 图例（自动换行、居中）
+  if (S.showLegend) {
+    y += 20;
+    const items = parties.map(p => {
+      const nw = textW(p.name, 14), sw = textW(String(p.seats), 14, true);
+      return { p, nw, w: 18 + nw + 6 + sw };
+    });
+    const lines = [[]]; let lw = 0;
+    for (const it of items) {
+      const add = (lines[lines.length - 1].length ? 20 : 0) + it.w;
+      if (lw + add > cw && lines[lines.length - 1].length) { lines.push([it]); lw = it.w; }
+      else { lines[lines.length - 1].push(it); lw += add; }
+    }
+    for (const line of lines) {
+      const total = line.reduce((a, it) => a + it.w, 0) + 20 * (line.length - 1);
+      let x = pad + Math.max(0, (cw - total) / 2);
+      for (const it of line) {
+        const op = dim(it.p) ? ' opacity="0.4"' : '';
+        body += `<g${op}><rect x="${r2(x)}" y="${y}" width="12" height="12" rx="2" fill="${esc(it.p.color)}"/>`
+          + `<text x="${r2(x + 18)}" y="${y + 11}" font-size="14" fill="${fg}">${esc(it.p.name)}</text>`
+          + `<text x="${r2(x + 18 + it.nw + 6)}" y="${y + 11}" font-size="14" font-weight="700" fill="${mut}">${it.p.seats}</text></g>`;
+        x += it.w + 20;
+      }
+      y += 24;
+    }
+  }
+
+  const H = Math.ceil(y + pad);
+  const bgRect = S.transparent ? '' : `<rect width="100%" height="100%" fill="${esc(S.bg)}"/>`;
+  lastSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${SVG_FONT}">${bgRect}${body}</svg>`;
+  lastSize = [W, H];
+  out.style.background = S.transparent ? 'repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px' : '#fff';
+  out.innerHTML = lastSVG;
+}
+
+// ---------- 面板 ----------
+function renderTable() {
+  const tb = $('#ptable tbody');
+  tb.innerHTML = '';
+  state.parties.forEach((p, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input type="color" value="${esc(p.color)}" data-f="color"></td>`
+      + `<td><input type="text" value="${esc(p.name)}" data-f="name"></td>`
+      + `<td><input type="number" min="0" value="${p.seats}" data-f="seats"></td>`
+      + `<td><select data-f="side">${SIDES.map(([v, t]) => `<option value="${v}"${(p.side || 'opp') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></td>`
+      + `<td style="text-align:center"><input type="checkbox" data-f="coalition"${p.coalition ? ' checked' : ''}></td>`
+      + `<td style="white-space:nowrap"><button data-a="up" title="上移">↑</button><button data-a="down" title="下移">↓</button><button data-a="del" title="删除">✕</button></td>`;
+    tr.querySelectorAll('[data-f]').forEach(el => el.addEventListener('input', () => {
+      const f = el.dataset.f;
+      p[f] = f === 'coalition' ? el.checked : f === 'seats' ? Math.max(0, parseInt(el.value) || 0) : el.value;
+      save(); renderChart();
+    }));
+    tr.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {
+      const ps = state.parties, a = b.dataset.a;
+      if (a === 'del') ps.splice(i, 1);
+      else {
+        const j = a === 'up' ? i - 1 : i + 1;
+        if (j < 0 || j >= ps.length) return;
+        [ps[i], ps[j]] = [ps[j], ps[i]];
+      }
+      save(); renderTable(); renderChart();
+    }));
+    tb.appendChild(tr);
+  });
+}
+
+function syncSettings() {
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    if (el.type === 'checkbox') el.checked = !!state[k]; else el.value = state[k];
+  });
+  $('#hemiOpts').style.display = state.layout === 'westminster' ? 'none' : '';
+}
+
+function refreshAll() { save(); syncSettings(); renderTable(); renderChart(); }
+
+document.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => {
+  const k = el.dataset.k;
+  state[k] = el.type === 'checkbox' ? el.checked : (el.type === 'number' || el.type === 'range') ? (+el.value || 0) : el.value;
+  save();
+  $('#hemiOpts').style.display = state.layout === 'westminster' ? 'none' : '';
+  renderChart();
+}));
+
+$('#preset').addEventListener('change', e => {
+  const v = e.target.value;
+  if (v && confirm('载入预设会替换当前数据，继续吗？')) { state = fromPreset(v); refreshAll(); }
+  e.target.value = '';
+});
+$('#reset').addEventListener('click', () => { if (confirm('重置为示例数据？')) { state = fromPreset('demo'); refreshAll(); } });
+$('#add').addEventListener('click', () => {
+  state.parties.push({ name: '新政党', seats: 10, color: PALETTE[state.parties.length % PALETTE.length], side: 'opp', coalition: false });
+  save(); renderTable(); renderChart();
+});
+$('#sortBtn').addEventListener('click', () => {
+  state.parties.sort((a, b) => (parseInt(b.seats) || 0) - (parseInt(a.seats) || 0));
+  save(); renderTable(); renderChart();
+});
+
+// 批量编辑
+function toggleBulk(show) {
+  $('#bulk').style.display = show ? 'block' : 'none';
+  $('#bulkActs').style.display = show ? 'flex' : 'none';
+  if (show) $('#bulk').value = state.parties.map(p => [p.name, p.seats, p.color, SIDE_TEXT[p.side || 'opp']].join(', ')).join('\n');
+}
+$('#bulkBtn').addEventListener('click', () => toggleBulk($('#bulk').style.display !== 'block'));
+$('#bulkCancel').addEventListener('click', () => toggleBulk(false));
+$('#bulkApply').addEventListener('click', () => {
+  const old = new Map(state.parties.map(p => [p.name, p]));
+  state.parties = $('#bulk').value.split(/\n/).map(l => l.trim()).filter(Boolean).map((l, i) => {
+    const f = l.split(/\s*[,，\t;；]\s*/);
+    const c = (f[2] || '').trim();
+    const color = /^#?[0-9a-f]{6}$/i.test(c) ? (c[0] === '#' ? c : '#' + c).toLowerCase() : PALETTE[i % PALETTE.length];
+    const name = f[0] || `政党 ${i + 1}`;
+    return { name, seats: Math.max(0, parseInt(f[1]) || 0), color, side: SIDE_ALIAS[(f[3] || '').trim()] || 'opp', coalition: !!(old.get(name) || {}).coalition };
+  });
+  toggleBulk(false); save(); renderTable(); renderChart();
+});
+
+// 导出
+function fileBase() { return (state.title || 'parliament').replace(/[\\/:*?"<>|\s]+/g, '_'); }
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('#svg').addEventListener('click', () => { if (lastSVG) download(new Blob([lastSVG], { type: 'image/svg+xml' }), fileBase() + '.svg'); });
+$('#png').addEventListener('click', () => {
+  if (!lastSVG) return;
+  const [W, H] = lastSize, k = 3, img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = W * k; c.height = H * k;
+    const ctx = c.getContext('2d');
+    ctx.scale(k, k); ctx.drawImage(img, 0, 0);
+    c.toBlob(b => download(b, fileBase() + '.png'), 'image/png');
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(lastSVG);
+});
+$('#json').addEventListener('click', () => download(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), fileBase() + '.json'));
+$('#loadJson').addEventListener('click', () => $('#file').click());
+$('#file').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const o = JSON.parse(rd.result);
+      if (!Array.isArray(o.parties)) throw new Error('缺少 parties 数组');
+      state = { ...DEFAULTS, ...o }; refreshAll();
+    } catch (err) { alert('JSON 无法读取：' + err.message); }
+  };
+  rd.readAsText(f);
+  e.target.value = '';
+});
+
+refreshAll();
+</script>
+</body>
+</html>

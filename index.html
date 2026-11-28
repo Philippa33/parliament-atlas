@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>议席图志 · Parliament Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@600;700&family=Noto+Serif+TC:wght@600;700&family=LXGW+WenKai+TC&family=Noto+Serif+JP:wght@600;700&family=Noto+Sans+SC:wght@400;600;700&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&family=UnifrakturMaguntia&family=UnifrakturCook:wght@700&family=Pirata+One&family=Grenze+Gotisch&family=Fruktur&family=Germania+One&family=MedievalSharp&family=Cinzel&family=Forum&family=Marcellus&family=Cardo&family=Uncial+Antiqua&family=IM+Fell+English&family=Old+Standard+TT&family=EB+Garamond&family=Cormorant+Garamond&family=Playfair+Display:wght@700&family=Spectral&display=swap">
+<link rel="stylesheet" href="parliament.css">
+<script defer src="presets.js"></script>
+<script defer src="seat-data.js"></script>
+<script defer src="seat-sources.js"></script>
+<script defer src="parliament-model.js"></script>
+<script defer src="parliament-view.js"></script>
+<script defer src="parliament.js"></script>
+</head>
+<body>
+<header class="mast">
+  <div class="brand"><span class="seal" aria-hidden="true">议</span><div><h1>议席图志</h1><span>PARLIAMENT ATLAS</span></div></div>
+  <div class="actions"><button id="undo" disabled>撤销</button><button id="openExport" class="primary">导出作品 ↗</button></div>
+</header>
+<main class="studio">
+  <aside class="controls" aria-label="编辑面板">
+    <div class="heading"><h2>议会资料</h2><span>01 / DATA</span></div>
+    <label class="field">国家与议院<select id="preset"></select></label>
+    <div class="pair"><label class="field">数据版本<select id="snapshot"></select></label><label class="field">座位视图<select id="view"></select></label></div>
+    <div class="source-row"><span id="sourceMeta"></span><a id="sourceLink" target="_blank" rel="noopener noreferrer" hidden>查看来源 ↗</a></div>
+    <p id="dataNote" class="help" hidden></p>
+    <hr>
+    <div class="heading"><h2>编辑工作台</h2><span>02 / WORKSHOP</span></div>
+    <nav class="segmented" aria-label="编辑工具">
+      <button data-tab="race" aria-pressed="true">开票</button><button data-tab="groups" aria-pressed="false">分组</button><button data-tab="layout" aria-pressed="false">排座</button><button data-tab="story" aria-pressed="false">版式</button>
+    </nav>
+    <section data-pane="race">
+      <div class="pair"><label class="field">开票状态<select data-setting="night"><option value="off">关闭 · 静态结果图</option><option value="simple">简单 · 已判 / 未定 / 重计</option><option value="detailed">详细 · 区分媒体已判与正式确认</option></select></label><label class="field">全院席数<input type="number" data-setting="chamber" min="0" max="5000" step="1"></label></div>
+      <div class="pair"><label class="field">重计 / 异议席<input type="number" data-setting="recount" min="0" max="5000" step="1"></label><label class="field">对比基准<select data-setting="compare"><option value="off">不比较</option><option value="prev">上次大选</option><option value="before">解散前</option><option value="snapshot">手动存档</option></select></label></div>
+      <label class="field" id="compareSnapWrap" hidden>用哪份存档<select id="compareSnap" data-setting="compareSnapshot"></select></label>
+      <p class="help">点 +1 把一席从未定池拨给该党，−1 退回。未改选、颜色、排序在「分组」里细调；粘贴整批数据用「分组 → 批量编辑」。</p>
+      <div id="raceRows" class="race-rows"></div>
+      <p id="raceSummary" class="help" role="status"></p>
+      <details class="project"><summary>手动存档（存于本机浏览器）</summary>
+        <div class="actions"><button id="saveShot">存档当前</button></div>
+        <div id="shots"></div>
+      </details>
+    </section>
+    <section data-pane="groups" hidden>
+      <p class="help">示意图按列表顺序排布；实座保留官方位置。可拖动分组，或用上下箭头调整。</p>
+      <div class="group-labels"><span>颜色 / 分组</span><span>席数</span><span>顺序</span></div>
+      <div id="groups" class="groups"></div>
+      <div class="actions"><button id="addGroup">＋ 添加分组</button><button id="sortGroups">按席数</button><button id="resetOrder">预设顺序</button></div>
+      <details><summary>批量编辑</summary><label class="field">名称, 席数, 颜色, 阵营, 未改选, 确认, 上届, 解散前（后四列可省略）<textarea id="bulk" rows="6"></textarea></label><button id="applyBulk">应用列表</button></details>
+    </section>
+    <section data-pane="layout" hidden>
+      <label class="field">自动排座形状<select data-setting="layout">
+        <option value="hemicycle">半圆 · 扇形</option><option value="split">半圆 · 中央过道</option><option value="westminster">长凳 · 对峙式</option><option value="horseshoe">马蹄形 · U 型</option><option value="classroom">分区 · 礼堂式</option><option value="circle">圆环 · 围坐</option><option value="grid">方格 · 新闻图</option>
+      </select></label>
+      <div class="pair" id="arcControls"><label class="field">扇形角度<input type="range" data-setting="arc" min="90" max="340" step="5"></label><label class="field">内圈比例<input type="range" data-setting="inner" min=".1" max=".7" step=".05"></label></div>
+      <div class="pair"><label class="field">排数（0 = 自动）<input type="number" data-setting="rows" min="0" max="60"></label><label class="field">区块数<input type="number" data-setting="blocks" min="1" max="12"></label></div>
+      <label class="field">过道宽度<input type="range" data-setting="aisle" min="0" max="8" step=".5"></label>
+      <div class="pair"><label class="field">座位样式<select data-setting="shape"><option value="circle">圆点</option><option value="rounded">圆角方块</option><option value="square">方块</option></select></label><label class="field">座位大小<input type="range" data-setting="size" min=".35" max="1" step=".05"></label></div>
+      <div class="pair"><label class="field">着色依据<select data-setting="colorBy"><option value="party">分组 / 党团</option><option value="district">选区 / 地区</option><option value="side">阵营</option></select></label><label class="check"><input type="checkbox" data-setting="showVacant"> 显示空位</label></div>
+      <label class="check"><input type="checkbox" data-setting="showNames"> 图上标注人名或座号</label>
+      <details id="seatTools">
+        <summary>高级 · 手动排座</summary>
+        <p class="help">点选或框选后拖动，也可用方向键微调。换组请用下方菜单；改组色用分组面板。</p>
+        <label class="field">点选座位<select id="seatPicker"></select></label>
+        <div class="actions"><button id="selectGroup">选中同组</button><button id="clearSelection">取消选中</button><button id="toggleBox" aria-pressed="false">框选</button></div>
+        <div class="actions"><button data-move="-1,0" aria-label="左移">←</button><button data-move="0,-1" aria-label="上移">↑</button><button data-move="0,1" aria-label="下移">↓</button><button data-move="1,0" aria-label="右移">→</button><button id="swapSeats">交换两席</button></div>
+        <div class="actions"><button id="addSeat">加一空位</button><button id="removeSeat">删除所选</button></div>
+        <div class="pair"><label class="field">画一排 · 座位数<input id="rowSize" type="number" min="1" max="100" value="10"></label><button id="drawRow" aria-pressed="false">在图上画一排</button></div>
+        <div class="actions"><button id="insertRow">在底部加入一排</button></div>
+        <label class="field">移动到分组<select id="seatGroup"></select></label>
+        <label class="field">更改所选座姓名<input id="seatName" type="text" maxlength="100"></label>
+        <label class="field">更改选区 / 地区<input id="seatDistrict" type="text" maxlength="100"></label>
+        <div class="actions"><button id="assignSeats">应用分组</button><button id="renameSeat">更新姓名与选区</button><button id="placePending">填充待放置</button></div>
+        <div class="actions"><button id="rebuild">预览重新排座</button></div>
+        <p id="seatStatus" class="help" role="status"></p>
+      </details>
+    </section>
+    <section data-pane="story" hidden>
+      <label class="field">作品模板<select data-setting="template"><option value="chart">独立席位图</option><option value="flash">新闻快讯 · 竖版</option><option value="brief">数据简报 · 竖版</option></select></label>
+      <label class="field">标题<input type="text" maxlength="100" data-setting="title"></label>
+      <label class="field">副标题<input type="text" maxlength="180" data-setting="subtitle"></label>
+      <div id="storyFields">
+        <label class="field">导语<textarea rows="2" maxlength="280" data-setting="lead"></textarea></label>
+        <label class="field" id="bodyField">背景正文<textarea rows="4" maxlength="600" data-setting="article"></textarea></label>
+      </div>
+      <div class="pair"><label class="field">标题字<select class="font-select" data-setting="titleFont"></select></label><label class="field">正文 / 图例<select class="font-select" data-setting="bodyFont"></select></label></div>
+      <div class="pair"><label class="field">编辑面板字体<select class="font-select" data-setting="panelFont"></select></label><label class="field">纸面颜色<input type="color" data-setting="bg"></label></div>
+      <div class="actions"><label class="check"><input type="checkbox" data-setting="showLegend"> 图例</label><label class="check"><input type="checkbox" data-setting="showMajority"> 纸面统计</label><label class="check"><input type="checkbox" data-setting="showCenter"> 圆心总数</label><label class="check"><input type="checkbox" data-setting="highlight"> 突出联盟</label><label class="check"><input type="checkbox" data-setting="transparent"> 透明底</label></div>
+      <label class="field">来源补注<input type="text" maxlength="280" data-setting="credit"></label>
+    </section>
+    <details class="project"><summary>项目文件</summary><div class="actions"><button id="saveJson">保存 JSON</button><button id="loadJson">载入 JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div></details>
+  </aside>
+  <section class="workspace" aria-label="实时预览">
+    <div class="heading"><div><span>03 / LIVE PROOF</span><h2>实时预览</h2></div><div id="mode" class="tag"></div></div>
+    <div id="proof" class="proof" tabindex="0" aria-label="席位图，选中座位后可用方向键移动"><div id="out"></div></div>
+    <div id="stats" class="stats"></div>
+    <p id="status" class="help" role="status"></p>
+  </section>
+</main>
+<dialog id="exportDialog">
+  <form method="dialog" class="heading"><div><span>FINAL COPY</span><h2>导出作品</h2></div><button aria-label="关闭">关闭</button></form>
+  <label class="field">位图倍率 <input id="scale" data-setting="scale" type="range" min="1" max="16" step=".5"></label>
+  <output id="dimensions"></output>
+  <p class="help">倍率仅用在 JPG / PNG。SVG 和打印 PDF 保留矢量，JPG 不支持透明底。网页字体需要联网加载。浏览器位图上限约 2.5 亿像素，超过会明确报错，可降倍率或改用矢量格式。</p>
+  <div class="actions"><button data-export="jpg" class="primary">JPG</button><button data-export="png">PNG</button><button data-export="svg">SVG</button><button data-export="pdf">打印 / PDF</button></div>
+  <p id="exportStatus" class="help" role="status"></p>
+</dialog>
+<dialog id="reflowDialog">
+  <form method="dialog" class="heading"><div><span>SEAT ORDER</span><h2>处理手排座位</h2></div><button value="cancel" aria-label="关闭">关闭</button></form>
+  <p id="reflowNote"></p><div id="reflowPreview"></div>
+  <form method="dialog" class="actions"><button value="keep" id="keepSeats">保留手排</button><button value="auto" id="autoSeats" class="primary">下一步 · 预览重排</button></form>
+</dialog>
+<div id="printHost" aria-hidden="true"></div>
+</body>
+</html>
