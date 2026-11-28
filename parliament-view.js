@@ -190,14 +190,13 @@ const Proof = (() => {
         pos.set(p.id,{x,y:cy,rr});
         const selected=selection.has(p.id);
         const st=statusById.get(p.id);
-        let stroke=null,strokeWidth=null,strokeDash=null,fillOpacity=null;
+        let stroke=null,strokeWidth=null,strokeDash=null,hollow=false;
         if(selected){stroke=accent;strokeWidth=2.6;}
         else if(style.vacant){stroke=line;strokeWidth=1.25;}
-        if(st==='media'){fillOpacity='.45';if(!selected){stroke=style.color;strokeWidth=1.8;}}
-        else if(st==='held')fillOpacity='.55';
+        if(st==='media'){hollow=true;if(!selected){stroke=style.color;strokeWidth=1.8;}strokeDash='3 2';}
+        else if(st==='held'){hollow=true;if(!selected){stroke=style.color;strokeWidth=1.5;}}
         else if(st==='recount'){if(!selected){stroke='#c08237';strokeWidth=1.8;}strokeDash='3 2';}
-        let attrs=`${editing?` data-seat="${xml(p.id)}"`:''} fill="${style.vacant?'none':style.color}"`;
-        if(fillOpacity)attrs+=` fill-opacity="${fillOpacity}"`;
+        let attrs=`${editing?` data-seat="${xml(p.id)}"`:''} fill="${style.vacant||hollow?'none':style.color}"`;
         if(stroke)attrs+=` stroke="${stroke}" stroke-width="${strokeWidth}"`;
         if(strokeDash)attrs+=` stroke-dasharray="${strokeDash}"`;
         if(highlight&&!party(p.g)?.coalition&&!style.vacant)attrs+=' opacity=".35"';
@@ -266,8 +265,8 @@ const Proof = (() => {
       let x=pad;
       for(const [kind,textValue] of items){
         if(kind==='solid')add(`<circle cx="${f(x+5)}" cy="${f(y+9)}" r="5.5" fill="${muted}"/>`);
-        if(kind==='media')add(`<circle cx="${f(x+5)}" cy="${f(y+9)}" r="5.5" fill="${muted}" fill-opacity=".45" stroke="${muted}" stroke-width="1.5"/>`);
-        if(kind==='held')add(`<circle cx="${f(x+5)}" cy="${f(y+9)}" r="5.5" fill="${muted}" fill-opacity=".55"/>`);
+        if(kind==='media')add(`<circle cx="${f(x+5)}" cy="${f(y+9)}" r="5.5" fill="none" stroke="${muted}" stroke-width="1.5" stroke-dasharray="3 2"/>`);
+        if(kind==='held')add(`<circle cx="${f(x+5)}" cy="${f(y+9)}" r="5.5" fill="none" stroke="${muted}" stroke-width="1.5"/>`);
         if(kind==='open')add(`<circle cx="${f(x+5)}" cy="${f(y+9)}" r="5.5" fill="none" stroke="${line}" stroke-width="1.25"/>`);
         if(kind==='recount')add(`<circle cx="${f(x+5)}" cy="${f(y+9)}" r="5.5" fill="none" stroke="#c08237" stroke-width="1.5" stroke-dasharray="3 2"/>`);
         if(kind==='note')x-=15;

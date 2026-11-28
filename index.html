@@ -63,7 +63,8 @@
       <label class="check"><input type="checkbox" data-setting="showNames"> 图上标注人名或座号</label>
       <details id="seatTools">
         <summary>高级 · 手动排座</summary>
-        <p class="help">点选或框选后拖动，也可用方向键微调。换组请用下方菜单；改组色用分组面板。</p>
+        <p class="help">点选、框选、方向键微调随时可用；要拖动席位，先开「手排模式」。</p>
+        <div class="actions"><button id="arrangeMode" aria-pressed="false" title="手排模式已关：点选、框选可用，席位不会被拖动">✋ 手排模式</button></div>
         <label class="field">点选座位<select id="seatPicker"></select></label>
         <div class="actions"><button id="selectGroup">选中同组</button><button id="clearSelection">取消选中</button><button id="toggleBox" aria-pressed="false">框选</button></div>
         <div class="actions"><button data-move="-1,0" aria-label="左移">←</button><button data-move="0,-1" aria-label="上移">↑</button><button data-move="0,1" aria-label="下移">↓</button><button data-move="1,0" aria-label="右移">→</button><button id="swapSeats">交换两席</button></div>
@@ -104,7 +105,7 @@
   </aside>
   <section class="workspace" aria-label="实时预览">
     <div class="heading"><div><span>03 / LIVE PROOF</span><h2>实时预览</h2></div><div id="mode" class="tag"></div></div>
-    <div id="proof" class="proof" tabindex="0" aria-label="席位图，选中座位后可用方向键移动"><div id="out"></div></div>
+    <div id="proof" class="proof" tabindex="0" aria-label="席位图，选中座位后可用方向键移动"><div id="out"></div><button id="arrangeFloat" aria-pressed="false" title="手排模式已关：点选、框选可用，席位不会被拖动">✋ 手排</button></div>
     <div id="stats" class="stats"></div>
     <p id="status" class="help" role="status"></p>
   </section>

@@ -8,7 +8,7 @@ presets.set('blank',{id:'blank',group:'示例',title:'自定义议会',layout:'g
 const options=(items)=>items.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
 const sourceTypes={election:'正式选举 / 组成结果',reference:'现有预设 · 参考资料',current:'官方在任组成'};
 const traits=['template','titleFont','bodyFont','panelFont','bg','transparent','scale','showLegend','showMajority','showCenter','highlight','shape','size','brand','brandRight'];
-let state, selection=new Set(), undo=[], proof, activeTab='race', tool='', drag, groupDrag, fontRequest=0;
+let state, selection=new Set(), undo=[], proof, activeTab='race', tool='', drag, groupDrag, fontRequest=0, arrange=false;
 
 function versions(id){
   const p=presets.get(id);
@@ -497,6 +497,20 @@ $('#selectGroup').onclick=()=>{
   choose(state.seats.filter(p=>p.g===g).map(p=>p.id));
 };
 $('#clearSelection').onclick=()=>choose([]);
+function syncArrange(){
+  for(const el of [$('#arrangeMode'),$('#arrangeFloat')]){
+    el.setAttribute('aria-pressed',String(arrange));
+    el.title=arrange?'手排模式已开：按住席位即可拖动，再点一次关闭':'手排模式已关：点选、框选可用，席位不会被拖动';
+  }
+  $('#arrangeFloat').textContent=arrange?'✋ 手排 · 开':'✋ 手排';
+}
+function toggleArrange(){
+  arrange=!arrange;syncArrange();
+  note(arrange?'手排模式已开：按住席位拖动，点空白处仍可框选。':'手排模式已关：席位不会被拖动。');
+  if(arrange&&activeTab!=='layout')note('手排只在「排座」标签页生效。');
+}
+$('#arrangeMode').onclick=toggleArrange;
+$('#arrangeFloat').onclick=toggleArrange;
 $('#toggleBox').onclick=()=>{tool=tool==='box'?'':'box';render();};
 $('#drawRow').onclick=()=>{tool=tool==='row'?'':'row';render();};
 $('#rebuild').onclick=()=>askReflow(Atlas.clone(state),'重新排座会按照分组顺序和自动布局重新生成座位。',true);
@@ -582,30 +596,36 @@ box.onpointerdown=e=>{
   if(activeTab!=='layout'||e.button!==0||!e.target.closest('svg'))return;
   const id=e.target.closest('[data-seat]')?.dataset.seat,p=svgPoint(e);
   if(p.y<proof.chartY-9||p.y>proof.chartBottom+5)return;
-  if(!tool&&!id){choose([]);return;}
+  if(!tool&&id&&e.shiftKey){choose(selection.has(id)?[...selection].filter(v=>v!==id):[...selection,id]);return;}
   e.preventDefault();box.focus({preventScroll:true});
   if(id&&!tool){
-    if(e.shiftKey){choose(selection.has(id)?[...selection].filter(v=>v!==id):[...selection,id]);return;}
     if(!selection.has(id))choose([id]);
+    if(!arrange)return;
   }
+  const mode=tool||(id?'move':'select');
   const svg=$('#out svg'), mark=document.createElementNS(svg.namespaceURI,tool==='row'?'line':'rect');
   mark.setAttribute('stroke','#963a26');mark.setAttribute('stroke-width','2');mark.setAttribute('pointer-events','none');
   mark.setAttribute('fill','#963a2622');
-  if(tool)svg.append(mark);
-  drag={id:e.pointerId,p,mark,tool,scale:proof.scale,ox:proof.ox,oy:proof.oy};
+  if(tool||mode==='select')svg.append(mark);
+  drag={id:e.pointerId,p,mark,mode,scale:proof.scale,ox:proof.ox,oy:proof.oy};
   box.setPointerCapture(e.pointerId);
 };
 box.onpointermove=e=>{
   if(drag?.id!==e.pointerId)return;
   const p=svgPoint(e), a=drag.p, dx=p.x-a.x,dy=p.y-a.y;
-  if(drag.tool==='row')for(const [k,v] of Object.entries({x1:a.x,y1:a.y,x2:p.x,y2:p.y}))drag.mark.setAttribute(k,v);
-  else if(drag.tool==='box')for(const [k,v] of Object.entries({x:Math.min(a.x,p.x),y:Math.min(a.y,p.y),width:Math.abs(dx),height:Math.abs(dy)}))drag.mark.setAttribute(k,v);
+  if(drag.mode==='row')for(const [k,v] of Object.entries({x1:a.x,y1:a.y,x2:p.x,y2:p.y}))drag.mark.setAttribute(k,v);
+  else if(drag.mode==='box'||drag.mode==='select')for(const [k,v] of Object.entries({x:Math.min(a.x,p.x),y:Math.min(a.y,p.y),width:Math.abs(dx),height:Math.abs(dy)}))drag.mark.setAttribute(k,v);
   else for(const el of $$('[data-seat]'))if(selection.has(el.dataset.seat))el.setAttribute('transform',`translate(${dx} ${dy})`);
 };
 box.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return;
-  const p=svgPoint(e), {p:a,tool:mode,scale,ox,oy}=drag;drag=null;
+  const p=svgPoint(e), {p:a,mode,scale,ox,oy}=drag;drag=null;
   const dx=p.x-a.x,dy=p.y-a.y;
+  if(mode==='select'){
+    if(Math.hypot(dx,dy)<4){choose([]);render();return;}
+    const hits=[...proof.pos].filter(([,v])=>v.x>=Math.min(a.x,p.x)&&v.x<=Math.max(a.x,p.x)&&v.y>=Math.min(a.y,p.y)&&v.y<=Math.max(a.y,p.y));
+    choose(hits.map(([id])=>id));return;
+  }
   if(mode==='row'){
     const n=Math.max(1,Atlas.count($('#rowSize').value,100));
     if(state.seats.length+n>Atlas.MAX){render();note('最多支持 5000 席。');return;}
