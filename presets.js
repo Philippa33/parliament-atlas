@@ -8,13 +8,15 @@ window.PARLIAMENT_PRESETS = [
   ['自由党', 36, '#f4a261', 'cross'], ['保守党', 131, '#1d3557', 'opp'], ['右翼党', 66, '#457b9d', 'opp']] },
 
 // ---------- 欧洲 ----------
-{ id: 'uk_hc', group: '欧洲', title: '英国下议院', subtitle: '2024 年大选结果 · 650 席', asOf: '2024-07-04 大选', layout: 'westminster',
-  source: 'https://en.wikipedia.org/wiki/List_of_MPs_elected_in_the_2024_United_Kingdom_general_election', parties: [
-  ['新芬党 SF', 7, '#326760', 'opp'], ['绿党 GPEW', 4, '#02A95B', 'opp'], ['工党 Lab', 411, '#E4003B', 'gov', 1],
-  ['苏格兰民族党 SNP', 9, '#FDF38E', 'opp'], ['威尔士党 PC', 4, '#005B54', 'opp'], ['社会民主工党 SDLP', 2, '#2AA82C', 'opp'],
-  ['联盟党 APNI', 1, '#F6CB2F', 'opp'], ['自由民主党 LD', 72, '#FAA61A', 'opp'], ['无党派 Ind', 6, '#DCDCDC', 'cross'],
-  ['议长 Speaker', 1, '#000000', 'speaker'], ['保守党 Con', 121, '#0087DC', 'opp'], ['阿尔斯特统一党 UUP', 1, '#48A5EE', 'opp'],
-  ['民主统一党 DUP', 5, '#D46A4C', 'opp'], ['传统统一之声 TUV', 1, '#0C3A6A', 'opp'], ['改革英国 Reform', 5, '#12B6CF', 'opp']] },
+{ id: 'uk_hc', group: '欧洲', title: '英国下议院', subtitle: '2024 年大选产生 · 当前组成 · 650 席', asOf: '截至 2026-11-25（英国议会官网党团数据）', layout: 'westminster',
+  note: '无党派 12 席含被暂停党鞭的议员；Your Party（科尔宾系）与 Restore Britain 为 2024 年后新组政党，颜色为近似值。',
+  source: 'https://members.parliament.uk/parties/Commons', parties: [
+  ['新芬党 SF', 7, '#326760', 'opp'], ['绿党 GPEW', 5, '#02A95B', 'opp'], ['Your Party', 2, '#9E1B32', 'opp'],
+  ['工党 Lab', 404, '#E4003B', 'gov', 1], ['苏格兰民族党 SNP', 8, '#FDF38E', 'opp'], ['威尔士党 PC', 4, '#005B54', 'opp'],
+  ['社会民主工党 SDLP', 2, '#2AA82C', 'opp'], ['联盟党 APNI', 1, '#F6CB2F', 'opp'], ['自由民主党 LD', 71, '#FAA61A', 'opp'],
+  ['无党派 Ind', 12, '#DCDCDC', 'cross'], ['议长 Speaker', 1, '#000000', 'speaker'], ['保守党 Con', 118, '#0087DC', 'opp'],
+  ['阿尔斯特统一党 UUP', 1, '#48A5EE', 'opp'], ['民主统一党 DUP', 4, '#D46A4C', 'opp'], ['传统统一之声 TUV', 1, '#0C3A6A', 'opp'],
+  ['改革英国 Reform', 8, '#12B6CF', 'opp'], ['Restore Britain', 1, '#1B2A4A', 'opp']] },
 { id: 'fr_an', group: '欧洲', title: '法国国民议会', subtitle: '2024 年选举产生 · 2026 年 9 月党团构成 · 577 席', asOf: '2026-09-22 议会党团', layout: 'hemicycle',
   source: 'https://en.wikipedia.org/wiki/National_Assembly_(France)', parties: [
   ['民主与共和左翼 GDR', 17, '#DD0000', 'opp'], ['不屈法国 LFI-NFP', 71, '#CC2443', 'opp'], ['生态与社会党团 ECO', 38, '#00C000', 'opp'],
@@ -87,9 +89,9 @@ window.PARLIAMENT_PRESETS = [
   ['中间党 C', 25, '#009933', 'opp'], ['自由党 L', 19, '#6AB2E7', 'gov', 1], ['基督教民主党 KD', 22, '#000077', 'gov', 1],
   ['温和联合党 M', 70, '#52BDEC', 'gov', 1], ['瑞典民主党 SD', 62, '#DDDD00', 'gov']] },
 { id: 'no_storting', group: '欧洲', title: '挪威议会', subtitle: '2025 年选举结果 · 169 席', asOf: '2025-09-08 大选；斯特勒工党少数政府', layout: 'hemicycle',
-  source: 'https://en.wikipedia.org/wiki/Storting', parties: [
-  ['红党 R', 9, '#E90302', 'gov'], ['社会主义左翼党 SV', 9, '#EB4040', 'gov'], ['工党 Ap', 53, '#E4202C', 'gov', 1],
-  ['中间党 Sp', 9, '#14773C', 'gov'], ['绿党 MDG', 8, '#6A9325', 'gov'], ['基督教民主党 KrF', 7, '#FFBE00', 'opp'],
+  note: '仅有工党组成少数政府；红党、社左党、中间党、绿党为议会红绿合作方而非执政党（2026 年 11 月预算谈判中绿党一度拒绝背书）。', source: 'https://en.wikipedia.org/wiki/Storting', parties: [
+  ['红党 R', 9, '#E90302', 'opp'], ['社会主义左翼党 SV', 9, '#EB4040', 'opp'], ['工党 Ap', 53, '#E4202C', 'gov', 1],
+  ['中间党 Sp', 9, '#14773C', 'opp'], ['绿党 MDG', 8, '#6A9325', 'opp'], ['基督教民主党 KrF', 7, '#FFBE00', 'opp'],
   ['自由党 V', 3, '#00807B', 'opp'], ['保守党 H', 24, '#87ADD7', 'opp'], ['进步党 FrP', 47, '#024C93', 'opp']] },
 { id: 'dk_folketing', group: '欧洲', title: '丹麦议会', subtitle: '2026 年选举后现有构成 · 179 席', asOf: '2026-03-24 大选，计入此后变动（截至 2026-11）', layout: 'hemicycle',
   source: 'https://en.wikipedia.org/wiki/Folketing', parties: [
