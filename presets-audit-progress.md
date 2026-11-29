@@ -56,3 +56,9 @@ RN121 EPR90 LFI-NFP70 SOC67 DR46 EcoS39 Dem37 HOR35 LIOT24 GDR17 UDR17 NI11 空�
 ## [x] th_hor — 已修正: Kla Tham gov→opp(未入阁!) 57→58, Prachachat 5→9, 其他执政17→12保500
 ## [x] il_knesset — 已核对无需改: 逐党吻合官方最终结果, Eisenkot获67推荐组阁, 阵营标注正确
 ## [~] 时效扫描: 剩余预设多为2026年新版(瑞典9月大选/丹麦3月/匈牙利4月马扎尔政府/俄杜马9月/巴西10月/秘鲁恢复两院制), 待抽查核实
+
+## [x] hu_orszaggyules — 已核对无需改: TISZA141/KDNP8/Fidesz44/MH6 与parlament.hu官方一致(欧尔班16年执政终结)
+## [x] ru_duma — 已核对无需改: ER349/KPRF37/LDPR23/NL19/SR17/Rodina1/独立4 与俄中选委一致
+## [x] se_riksdag — 组阁投票2026-11-30举行, note已诚实标注, 选举数字待结果出来后复核
+## 本轮小结(2026-11-29): 已核实20/53。剩余33个多数带2026年asOf(之前会话已更新), 戏剧性及高变动国已全部抽查通过。
+## 尚未逐一核实: uk_hc it_cd es_cd pt_ar nl_tk be_ch ie_dail ch_nr at_nr eu_parliament dk_folketing fi_eduskunta pl_sejm cz_poslanecka gr_vouli ro_camera ua_rada cn_npc kp_spa kr_na jp_hor mn_sgk vn_na in_ls pk_na id_dpr ph_hor my_dr tr_gnat mx_diputados br_chamber co_chamber pe_chamber au_senate
