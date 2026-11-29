@@ -9,6 +9,7 @@ const options=(items)=>items.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</
 const sourceTypes={election:'正式选举 / 组成结果',reference:'现有预设 · 参考资料',current:'官方在任组成'};
 const traits=['template','titleFont','bodyFont','panelFont','bg','transparent','scale','showLegend','showMajority','showCenter','highlight','shape','size','brand','brandRight'];
 let state, selection=new Set(), undo=[], proof, activeTab='race', tool='', drag, groupDrag, fontRequest=0, arrange=false;
+let cardAnchor=null;
 
 function versions(id){
   const p=presets.get(id);
@@ -215,6 +216,44 @@ function updateSeatMenus(){
   $('#seatGroup').value=one?.g||'';
   $('#seatName').value=one?.name||'';
   $('#seatDistrict').value=one?.district||'';
+  updateSeatCard();
+}
+function updateSeatCard(){
+  const card=$('#seatCard');
+  if(!card)return;
+  const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const sel=state.seats.filter(p=>selection.has(p.id));
+  if(!sel.length){card.hidden=true;card.innerHTML='';return;}
+  const grp=id=>state.groups.find(g=>g.id===id);
+  const chip=g=>g?`<span class="sc-chip" style="background:${esc(g.color)}"></span>`:'';
+  const sideName={gov:'执政',opp:'反对',cross:'中立',speaker:'议长'};
+  let body='';
+  if(sel.length===1){
+    const p=sel[0],g=grp(p.g);
+    const head=p.name?esc(p.name):(p.g?'未录入议员':'空位');
+    const cls=p.name?'sc-name':'sc-name sc-vacant';
+    const meta=[p.district?esc(p.district):'','座号 '+esc(p.id)].filter(Boolean).join(' · ');
+    body=`<div class="${cls}">${head}</div><div class="sc-meta">${meta}</div>`+(g?`<div class="sc-party">${chip(g)}<span>${esc(g.name)} · ${sideName[g.side]||''}</span></div>`:'');
+  }else{
+    const tally=new Map();
+    for(const p of sel){
+      const g=grp(p.g),k=g?g.name:'空位';
+      const cur=tally.get(k)||{n:0,g};cur.n++;tally.set(k,cur);
+    }
+    const rows=[...tally.entries()].sort((a,b)=>b[1].n-a[1].n).slice(0,5).map(([n,v])=>`<div class="sc-party">${chip(v.g)}<span>${esc(n)} × ${v.n}</span></div>`).join('');
+    body=`<div class="sc-multi">已选 ${sel.length} 席</div>`+rows+(tally.size>5?`<div class="sc-hint">……共 ${tally.size} 个分组</div>`:'');
+  }
+  card.innerHTML=body+'<button class="sc-close" aria-label="关闭">×</button>';
+  card.hidden=false;
+  if(cardAnchor){
+    const pw=box.clientWidth,ph=box.clientHeight;
+    const x=Math.max(8,Math.min(cardAnchor.x,pw-320));
+    const y=Math.max(8,Math.min(cardAnchor.y,ph-120));
+    card.style.left=x+'px';card.style.top=y+'px';card.style.bottom='auto';
+  }else{
+    card.style.left='14px';card.style.top='auto';card.style.bottom='14px';
+  }
+  card.querySelector('.sc-close').onclick=()=>choose([]);
 }
 function dimensions(){
   if(!proof)return;
@@ -593,9 +632,16 @@ function svgPoint(e){
   return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
 }
 box.onpointerdown=e=>{
-  if(activeTab!=='layout'||e.button!==0||!e.target.closest('svg'))return;
+  if(e.button!==0||!e.target.closest('svg'))return;
   const id=e.target.closest('[data-seat]')?.dataset.seat,p=svgPoint(e);
   if(p.y<proof.chartY-9||p.y>proof.chartBottom+5)return;
+  const pr=box.getBoundingClientRect();
+  cardAnchor={x:e.clientX-pr.left+14,y:e.clientY-pr.top+16};
+  if(activeTab!=='layout'){
+    if(id)choose(e.shiftKey?(selection.has(id)?[...selection].filter(v=>v!==id):[...selection,id]):[id]);
+    else if(selection.size)choose([]);
+    return;
+  }
   if(!tool&&id&&e.shiftKey){choose(selection.has(id)?[...selection].filter(v=>v!==id):[...selection,id]);return;}
   e.preventDefault();box.focus({preventScroll:true});
   if(id&&!tool){

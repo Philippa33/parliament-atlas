@@ -196,7 +196,7 @@ const Proof = (() => {
         if(st==='media'){hollow=true;if(!selected){stroke=style.color;strokeWidth=1.8;}strokeDash='3 2';}
         else if(st==='held'){hollow=true;if(!selected){stroke=style.color;strokeWidth=1.5;}}
         else if(st==='recount'){if(!selected){stroke='#c08237';strokeWidth=1.8;}strokeDash='3 2';}
-        let attrs=`${editing?` data-seat="${xml(p.id)}"`:''} fill="${style.vacant||hollow?'none':style.color}"`;
+        let attrs=`${` data-seat="${xml(p.id)}"`} fill="${style.vacant||hollow?'none':style.color}"`;
         if(stroke)attrs+=` stroke="${stroke}" stroke-width="${strokeWidth}"`;
         if(strokeDash)attrs+=` stroke-dasharray="${strokeDash}"`;
         if(highlight&&!party(p.g)?.coalition&&!style.vacant)attrs+=' opacity=".35"';
