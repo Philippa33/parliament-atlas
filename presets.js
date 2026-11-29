@@ -169,13 +169,13 @@ window.PARLIAMENT_PRESETS = [
   ['无所属', 2, '#AAAAAA', 'cross'], ['自由民主党', 315, '#3CA324', 'gov', 1], ['日本维新会', 36, '#6FBA2C', 'gov', 1],
   ['减税日本・忧国联合', 1, '#F0C000', 'cross'], ['参政党', 15, '#D85D0F', 'opp'], ['爱国者协会', 2, '#8B0000', 'opp'],
   ['空缺', 1, '#dddddd', 'cross']] },
-{ id: 'jp_hoc', group: '亚洲', title: '日本参议院', subtitle: '2025 年选举后 · 248 席', asOf: '2025-07-20 选举，会派构成截至 2026-10-09', layout: 'hemicycle',
+{ id: 'jp_hoc', group: '亚洲', title: '日本参议院', subtitle: '2025 年选举后 · 248 席', asOf: '2025-07-20 选举，会派构成截至 2026-11-27', layout: 'hemicycle',
   source: 'https://en.wikipedia.org/wiki/House_of_Councillors', parties: [
   ['日本共产党', 7, '#DB001C', 'opp'], ['社会民主党', 2, '#1CA9E9', 'opp'], ['生命党', 5, '#ED008C', 'opp'],
   ['冲绳之风', 2, '#FF7F00', 'opp'], ['立宪民主党', 39, '#004098', 'opp'], ['公明党', 21, '#F55881', 'opp'],
   ['未来团队', 2, '#00B3B3', 'opp'], ['国民民主党・新绿风会', 25, '#F8BC00', 'opp'], ['无所属（含议长、副议长）', 7, '#AAAAAA', 'cross'],
-  ['自由民主党', 101, '#3CA324', 'gov', 1], ['日本维新会', 19, '#6FBA2C', 'gov', 1], ['参政党', 15, '#D85D0F', 'opp'],
-  ['日本保守党', 2, '#1F3F8F', 'opp'], ['空缺', 1, '#dddddd', 'cross']] },
+  ['自由民主党', 100, '#3CA324', 'gov', 1], ['日本维新会', 19, '#6FBA2C', 'gov', 1], ['参政党', 15, '#D85D0F', 'opp'],
+  ['日本保守党', 2, '#1F3F8F', 'opp'], ['空缺', 2, '#dddddd', 'cross']] },
 { id: 'mn_sgk', group: '亚洲', title: '蒙古国家大呼拉尔', subtitle: '第九届（2024–2028）· 126 席', asOf: '2024-06-28 选举，现有构成 2026-11', layout: 'hemicycle',
   source: 'https://en.wikipedia.org/wiki/State_Great_Khural', parties: [
   ['公民意志-绿党', 4, '#3CB043', 'opp'], ['蒙古人民党', 68, '#E11C1C', 'gov', 1], ['无党派', 1, '#AAAAAA', 'opp'],
@@ -214,10 +214,10 @@ window.PARLIAMENT_PRESETS = [
   ['国家团结党 NUP', 54, '#E2B627', 'gov', 1], ['民族主义人民联盟 NPC', 36, '#2E8B57', 'gov', 1], ['国民党 NP', 17, '#7CB342', 'gov', 1],
   ['菲律宾联邦党 PFP', 51, '#B21E28', 'gov', 1], ['空缺', 1, '#dddddd', 'cross']] },
 { id: 'th_hor', group: '亚洲', title: '泰国众议院', subtitle: '2026 年大选后 · 500 席', asOf: '2026-02-08 大选，2026 年 11 月现状', layout: 'hemicycle',
-  source: 'https://en.wikipedia.org/wiki/House_of_Representatives_(Thailand)', parties: [
-  ['人民党 People’s', 120, '#F47933', 'opp'], ['人民国家党 Prachachat', 5, '#E6B800', 'gov', 1], ['为泰党 Pheu Thai', 74, '#E3000F', 'gov', 1],
+  note: '克拉探党 58 席因部长职位谈判破裂未入阁，处反对阵营；一席未获认证空缺；小党归属随联盟谈判变动。', source: 'https://en.wikipedia.org/wiki/House_of_Representatives_(Thailand)', parties: [
+  ['人民党 People’s', 120, '#F47933', 'opp'], ['人民国家党 Prachachat', 9, '#E6B800', 'gov', 1], ['为泰党 Pheu Thai', 74, '#E3000F', 'gov', 1],
   ['泰国团结力量党', 6, '#7B68EE', 'opp'], ['其他（反对派）', 2, '#C0C0C0', 'opp'], ['民主党 Democrat', 21, '#15A9E1', 'opp'],
-  ['其他（执政联盟 12 党）', 17, '#9FB6CD', 'gov', 1], ['克拉探党 Kla Tham', 57, '#2E8B57', 'gov'], ['泰自豪党 Bhumjaithai', 192, '#0B1F8E', 'gov', 1],
+  ['其他（执政联盟 12 党）', 12, '#9FB6CD', 'gov', 1], ['克拉探党 Kla Tham', 58, '#2E8B57', 'opp'], ['泰自豪党 Bhumjaithai', 192, '#0B1F8E', 'gov', 1],
   ['公民力量党 PPRP', 5, '#4169E1', 'gov', 1], ['空缺', 1, '#dddddd', 'cross']] },
 { id: 'my_dr', group: '亚洲', title: '马来西亚下议院', subtitle: '2022 年大选后 · 2026 年现状 · 222 席', asOf: '2026-10-29', layout: 'westminster',
   source: 'https://en.wikipedia.org/wiki/Dewan_Rakyat', parties: [
@@ -268,10 +268,10 @@ window.PARLIAMENT_PRESETS = [
   ['我们能党 PODE', 27, '#2DA933', 'cross'], ['共和党 Republicanos', 41, '#005BAA', 'cross'], ['进步联盟 UNIÃO–PP', 87, '#0B6CB0', 'opp'],
   ['新党 NOVO', 10, '#F17021', 'opp'], ['使命党 Missão', 1, '#6A0DAD', 'opp'], ['自由党 PL', 121, '#0B2C6B', 'opp']] },
 { id: 'ar_chamber', group: '美洲', title: '阿根廷众议院', subtitle: '2025 年中期选举后 · 257 席', asOf: '2025-10-26 中期选举后', layout: 'hemicycle',
-  source: 'https://en.wikipedia.org/wiki/Argentine_Chamber_of_Deputies', parties: [
-  ['左翼工人阵线–团结 FIT-U', 4, '#B22222', 'opp'], ['祖国力量 FP', 93, '#19A2DE', 'opp'], ['独立集团 Independencia', 3, '#6CA0DC', 'cross'],
-  ['选择卡塔马卡 Elijo Catamarca', 3, '#3A9AD9', 'cross'], ['联邦创新 Innovación Federal', 7, '#2C6E49', 'cross'], ['联邦国家 País Federal', 3, '#8B4513', 'cross'],
-  ['联合省份 Provincias Unidas', 18, '#FF6600', 'cross'], ['其他（中立）', 7, '#999999', 'cross'], ['激进公民联盟 UCR', 6, '#E10019', 'gov'],
+  note: '小党团按月流动（议员换组频繁），其他类为近似归并；大块数据截至 2026-11-29。', source: 'https://en.wikipedia.org/wiki/Argentine_Chamber_of_Deputies', parties: [
+  ['左翼工人阵线–团结 FIT-U', 3, '#B22222', 'opp'], ['祖国力量 FP', 93, '#19A2DE', 'opp'], ['独立集团 Independencia', 3, '#6CA0DC', 'cross'],
+  ['选择卡塔马卡 Elijo Catamarca', 3, '#3A9AD9', 'cross'], ['联邦创新 Innovación Federal', 9, '#2C6E49', 'cross'], ['联邦国家/地方小党 País Federal', 3, '#8B4513', 'cross'],
+  ['联合省份 Provincias Unidas', 18, '#FF6600', 'cross'], ['其他（中立）', 6, '#999999', 'cross'], ['激进公民联盟 UCR', 6, '#E10019', 'gov'],
   ['共和国方案 PRO', 12, '#FCD116', 'gov'], ['其他（亲政府）', 6, '#B0A0C8', 'gov'], ['自由前进 LLA', 95, '#753BBD', 'gov', 1]] },
 { id: 'cl_chamber', group: '美洲', title: '智利众议院', subtitle: '2025 年大选结果 · 155 席', asOf: '2025-11-16 大选（2026-03-11 就职）', layout: 'hemicycle',
   source: 'https://en.wikipedia.org/wiki/2025_Chilean_general_election', parties: [

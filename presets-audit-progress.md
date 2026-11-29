@@ -48,3 +48,11 @@ RN121 EPR90 LFI-NFP70 SOC67 DR46 EcoS39 Dem37 HOR35 LIOT24 GDR17 UDR17 NI11 空�
 ## [x] no_storting — 已修正: 仅工党为政府, R/SV/Sp/MDG改为opp(红绿合作方非执政党), note说明
 ## [x] sg_parl — 已核对无需改: PAP87当选-1辞职=86, WP12, NMP9, 空缺1 = 108 与官网一致
 ## [x] nz_hor — 已核对无需改: 官方最终(2026-11-27) NAT40 LAB36 GRN17 ACT13 NZF12 TOP7 TPM5=130, 悬浮议会正确
+
+## [x] bd_js — 已核对无需改: BNP246/Jamaat76/NCP8/空缺2 与维基13th JS一致
+## [x] jp_hoc — 已修正: 自民101→100, 空缺1→2 (sangiin.go.jp 2026-11-27官方)
+## [x] cl_chamber — 已核对无需改: 155席逐党吻合, Kast执政右翼阵营标注合理
+## [x] ar_chamber — 已修正: IF 7→9, FIT-U 4→3, 其他中立7→6保持257; 加note小党团按月流动
+## [x] th_hor — 已修正: Kla Tham gov→opp(未入阁!) 57→58, Prachachat 5→9, 其他执政17→12保500
+## [x] il_knesset — 已核对无需改: 逐党吻合官方最终结果, Eisenkot获67推荐组阁, 阵营标注正确
+## [~] 时效扫描: 剩余预设多为2026年新版(瑞典9月大选/丹麦3月/匈牙利4月马扎尔政府/俄杜马9月/巴西10月/秘鲁恢复两院制), 待抽查核实

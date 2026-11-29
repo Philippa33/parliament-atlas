@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>议席图志 · 宣传图 竖版 1080×1350</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>
+:root{--paper:#fbf8f0;--ink:#202823;--muted:#5d6459;--line:#d9d1be;--accent:#963a26;--accent-dark:#742b1c;--control:#fffdf7}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{
+  font:16px/1.55 "Noto Sans SC",sans-serif;color:var(--ink);
+  background:
+    repeating-linear-gradient(90deg,transparent 0 39px,#75725d10 39px 40px),
+    repeating-linear-gradient(0deg,transparent 0 39px,#75725d10 39px 40px),
+    linear-gradient(160deg,#fbf8f0,#f1ecdd);
+  display:flex;flex-direction:column;padding:38px 46px 30px;
+}
+.mast{display:flex;align-items:center;gap:12px}
+.seal{display:grid;place-items:center;background:var(--accent);color:#fff;width:42px;height:47px;font:400 28px "Ma Shan Zheng",serif;border-radius:4px}
+.brandname{font:400 27px/1 "Ma Shan Zheng",serif}
+.brandlatin{font:700 9.5px "Noto Sans SC";letter-spacing:.2em;color:var(--accent-dark);margin-top:3px}
+.kicker{margin-left:auto;text-align:right;font:700 13px "Noto Serif SC",serif;color:var(--accent);letter-spacing:.3em}
+.kicker small{display:block;font:700 8px "Noto Sans SC";letter-spacing:.26em;color:var(--muted);margin-top:2px}
+.dblrule{border-top:1px solid var(--ink);border-bottom:3px double var(--ink);height:5px;margin:14px 0 0}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+h1{font:900 52px/1.2 "Noto Serif SC",serif;margin-top:22px;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{font:600 15.5px/1.5 "Noto Serif SC",serif;color:var(--muted);margin-top:8px}
+#arch{flex-shrink:0;margin-bottom:-6px}
+.feats{margin-top:20px;flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;border-top:2px solid var(--ink)}
+.feat{padding:13px 18px 13px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.feat:nth-child(2n){padding-left:20px;border-left:1px solid var(--line)}
+.feat i{width:9px;height:9px;background:var(--accent);flex-shrink:0}
+.feat div b{display:block;font:700 19px "Noto Sans SC";letter-spacing:.01em}
+.feat div span{display:block;font:400 14px "Noto Sans SC";color:var(--muted);margin-top:4px;line-height:1.5}
+.soon{
+  margin-top:24px;background:var(--accent);color:#fff;border-radius:5px;
+  padding:20px 26px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 10px 26px #963a2633;
+}
+.soon .t1{font:900 26px "Noto Serif SC",serif;letter-spacing:.06em}
+.soon .t2{font:600 14px "Noto Sans SC";opacity:.92;margin-top:3px;letter-spacing:.04em}
+.soon .seal2{border:2.5px solid #ffffffcc;color:#fff;font:700 15px "Noto Serif SC",serif;padding:5px 9px 5px 13px;transform:rotate(4deg);border-radius:4px;letter-spacing:.22em;flex-shrink:0}
+.foot{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.credit{font:600 13.5px "Noto Sans SC";color:var(--muted);letter-spacing:.05em}
+.credit b{color:var(--accent-dark)}
+.urlbar{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;font:700 16.5px "Noto Sans SC";padding:9px 16px;border-radius:4px}
+</style>
+</head>
+<body>
+  <div class="mast">
+    <div class="seal">议</div>
+    <div>
+      <div class="brandname">议席图志</div>
+      <div class="brandlatin">PARLIAMENT ATLAS</div>
+    </div>
+    <div class="kicker">功能全览<small>EVERYTHING INSIDE</small></div>
+  </div>
+  <div class="dblrule"></div>
+  <div class="head">
+    <div>
+      <h1>该有的<em>都有了</em></h1>
+      <p class="sub">一个网页里的席位图编辑部，样样不收钱</p>
+    </div>
+    <div id="arch"></div>
+  </div>
+  <div class="feats">
+    <div class="feat"><i></i><div><b>六种排座形状</b><span>半圆、对峙、马蹄、礼堂、圆环、方格，席位可圆可方</span></div></div>
+    <div class="feat"><i></i><div><b>图上文字皆可改写</b><span>报头落款、来源注记随手改，清空即隐藏</span></div></div>
+    <div class="feat"><i></i><div><b>开票直播模式</b><span>已判、未定、重新计票，逐席更新即时成图</span></div></div>
+    <div class="feat"><i></i><div><b>净增减对比</b><span>对照上届大选、解散前或手动存档，涨跌一目了然</span></div></div>
+    <div class="feat"><i></i><div><b>多款报刊字体</b><span>宋黑楷仿、手写哥特，标题正文分开搭</span></div></div>
+    <div class="feat"><i></i><div><b>三种出稿版式</b><span>独立席位图、新闻快讯竖版、数据简报竖版</span></div></div>
+    <div class="feat"><i></i><div><b>拖拽手排席位</b><span>点住就拖，空位补选、整党归位一键完成</span></div></div>
+    <div class="feat"><i></i><div><b>项目存档导出</b><span>整案存成 JSON，随时导入接着编</span></div></div>
+    <div class="feat"><i></i><div><b>数据不离本机</b><span>无需注册不开户，稿子存在你自己的浏览器</span></div></div>
+    <div class="feat"><i></i><div><b>印刷级导出</b><span>SVG 矢量、PNG、JPG、PDF，字体内嵌不走样</span></div></div>
+  </div>
+  <div class="soon">
+    <div>
+      <div class="t1">敬请期待 · 更多新功能在路上</div>
+      <div class="t2">新功能陆续有来——你还想要什么，告诉我们</div>
+    </div>
+    <div class="seal2">候 续</div>
+  </div>
+  <div class="foot">
+    <div class="credit">出品 · <b>Philippa菲莉帕</b>　|　献给政模圈的同好与朋友们</div>
+    <div class="urlbar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/></svg>
+      parliament-atlas-cop.pages.dev
+    </div>
+  </div>
+<script>
+  // 装饰性微型半圆议场（纯点缀，非真实数据）
+  (function(){
+    const colors=['#c9408f','#d4351c','#e8862e','#3a9a7a','#1d3557','#4a90c2'];
+    const w=320,h=150,cx=w/2,cy=h-6;
+    let s='';
+    for(let ring=0;ring<4;ring++){
+      const r=56+ring*32;
+      const n=7+ring*4;
+      for(let i=0;i<n;i++){
+        const t=i/(n-1);
+        const a=Math.PI*(1-t);
+        const x=cx+Math.cos(a)*r,y=cy-Math.sin(a)*r*.62;
+        const ci=Math.min(colors.length-1,Math.floor(t*colors.length));
+        s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6.5" fill="'+colors[ci]+'"/>';
+      }
+    }
+    document.getElementById('arch').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" width="300">'+s+'</svg>';
+  })();
+  document.title='ready';
+</script>
+</body>
+</html>

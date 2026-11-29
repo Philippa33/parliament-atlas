@@ -1,0 +1,27 @@
+<!DOCTYPE html><meta charset="utf-8"><title>t</title>
+<script>
+async function go(){
+  // 模拟导出路径:米色纸底上画不同直径的饱和蓝圆点,按 .95 质量编码 JPEG 后解码采样
+  const W=600,H=300;
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#fbf8f0';ctx.fillRect(0,0,W,H);
+  const cases=[['#3333FF',10,60],['#3333FF',20,180],['#3333FF',40,330],['#4a90c2',10,450],['#4a90c2',40,540]];
+  for(const [color,d,x] of cases){
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,150,d/2,0,7);ctx.fill();
+  }
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));
+  const bmp=await createImageBitmap(blob);
+  const c2=document.createElement('canvas');c2.width=W;c2.height=H;
+  const x2=c2.getContext('2d');x2.drawImage(bmp,0,0);
+  const out=[];
+  for(const [color,d,x] of cases){
+    const p=x2.getImageData(x,150,1,1).data;
+    out.push(color+' d'+d+' -> rgb('+p[0]+','+p[1]+','+p[2]+')');
+  }
+  // 对照:纯色大块中心(无边缘影响)
+  document.title=JSON.stringify(out);
+  document.body.textContent=document.title;
+}
+go();
+</script>

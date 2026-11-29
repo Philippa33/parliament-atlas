@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>议席图志 · 宣传图 方形 1080×1080</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>
+:root{--paper:#fbf8f0;--ink:#202823;--muted:#5d6459;--line:#d9d1be;--accent:#963a26;--accent-dark:#742b1c;--control:#fffdf7}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1080px;overflow:hidden}
+body{
+  font:16px/1.55 "Noto Sans SC",sans-serif;color:var(--ink);
+  background:
+    repeating-linear-gradient(90deg,transparent 0 39px,#75725d10 39px 40px),
+    repeating-linear-gradient(0deg,transparent 0 39px,#75725d10 39px 40px),
+    linear-gradient(160deg,#fbf8f0,#f1ecdd);
+  display:flex;flex-direction:column;padding:34px 40px 26px;
+}
+.mast{display:flex;align-items:center;gap:12px}
+.seal{display:grid;place-items:center;background:var(--accent);color:#fff;width:42px;height:47px;font:400 28px "Ma Shan Zheng",serif;border-radius:4px}
+.brandname{font:400 27px/1 "Ma Shan Zheng",serif}
+.brandlatin{font:700 9.5px "Noto Sans SC";letter-spacing:.2em;color:var(--accent-dark);margin-top:3px}
+.kicker{margin-left:auto;text-align:right;font:700 13px "Noto Serif SC",serif;color:var(--accent);letter-spacing:.3em}
+.kicker small{display:block;font:700 8px "Noto Sans SC";letter-spacing:.26em;color:var(--muted);margin-top:2px}
+.dblrule{border-top:1px solid var(--ink);border-bottom:3px double var(--ink);height:5px;margin:14px 0 0}
+h1{font:900 46px/1.2 "Noto Serif SC",serif;margin-top:20px;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{font:600 15.5px/1.5 "Noto Serif SC",serif;color:var(--muted);margin-top:8px}
+.sub b{color:var(--accent-dark)}
+.stage{margin-top:18px;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+.cardholder{width:100%;max-height:100%;display:flex;flex-direction:column}
+.card{background:var(--control);border:1px solid #c5b99d;box-shadow:0 18px 50px #33291422,0 4px 12px #33291412;padding:18px 18px 8px;transform:rotate(-.5deg)}
+.card svg{display:block;width:100%;height:auto}
+.badge{position:absolute;top:6px;right:14px;z-index:2;border:2.5px solid var(--accent);color:var(--accent);font:700 16px "Noto Serif SC",serif;padding:5px 10px 5px 14px;transform:rotate(5deg);border-radius:4px;letter-spacing:.22em;background:#fbf8f0e6}
+.feats{margin-top:16px;display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--ink)}
+.feat{padding:10px 14px 2px 0}
+.feat+.feat{border-left:1px solid var(--line);padding-left:16px}
+.feat b{display:block;font:700 15.5px "Noto Sans SC"}
+.feat span{display:block;font:400 12.5px "Noto Sans SC";color:var(--muted);margin-top:2px;line-height:1.5}
+.foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.credit{font:600 13.5px "Noto Sans SC";color:var(--muted);letter-spacing:.05em}
+.credit b{color:var(--accent-dark)}
+.urlbar{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;font:700 16.5px "Noto Sans SC";padding:9px 16px;border-radius:4px}
+</style>
+</head>
+<body>
+  <div class="mast">
+    <div class="seal">议</div>
+    <div>
+      <div class="brandname">议席图志</div>
+      <div class="brandlatin">PARLIAMENT ATLAS</div>
+    </div>
+    <div class="kicker">实座档案<small>OFFICIAL SEATING</small></div>
+  </div>
+  <div class="dblrule"></div>
+  <h1>不是示意图，<em>是真座位</em></h1>
+  <p class="sub"><b>挪威 · 法国 · 新加坡 · 加拿大</b>——议场座位取自官方平面图，逐一还原</p>
+  <div class="stage">
+    <div class="badge">官方实座</div>
+    <div class="cardholder">
+      <div class="card" id="proof1"></div>
+    </div>
+  </div>
+  <div class="feats">
+    <div class="feat"><b>照图还原</b><span>座位排布依议会官方平面图逐点落位</span></div>
+    <div class="feat"><b>有名有姓</b><span>议员姓名、选区标注出处，可供查考</span></div>
+    <div class="feat"><b>忠实留白</b><span>空心圈标出图上未关联议员的位置</span></div>
+  </div>
+  <div class="foot">
+    <div class="credit">出品 · <b>Philippa菲莉帕</b></div>
+    <div class="urlbar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/></svg>
+      parliament-atlas-cop.pages.dev
+    </div>
+  </div>
+<script src="../presets.js"></script>
+<script src="../seat-data.js"></script>
+<script src="../seat-sources.js"></script>
+<script src="../parliament-model.js"></script>
+<script src="../parliament-view.js"></script>
+<script src="shared.js"></script>
+<script>
+  proofInto('#proof1',fromPreset('no_storting'));
+  // 实座文档偏高时按宽度等比收缩（高度随宽度线性变化），保证整卡入画
+  const stage=document.querySelector('.stage');
+  const card=document.querySelector('.card');
+  const avail=stage.clientHeight-6;
+  const need=card.offsetHeight;
+  if(need>avail&&need>0){
+    const k=avail/need*0.97;
+    card.style.width=(k*100).toFixed(2)+'%';
+    card.style.margin='0 auto';
+  }
+  document.title='ready';
+</script>
+</body>
+</html>
