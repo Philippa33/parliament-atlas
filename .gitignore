@@ -1,6 +1,5 @@
-# 部署打包产物
-parliament-atlas.zip
-# 系统/编辑器杂项
-Thumbs.db
-.DS_Store
-node_modules/
+nul
+*.log
+verify-*.png
+seatcard-*.png
+typo-*.png
