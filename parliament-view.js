@@ -150,8 +150,8 @@ const Proof = (() => {
     y+=8;
     if(s.asOf) {
       paragraph(s.asOf,{size:14,fill:muted});
-      y+=8;
-    } else y+=14;
+      y+=6;
+    } else y+=6;
     if(news && s.showMajority){
       const bigTotal=night?ni.chamber:total, bigMajority=night?ni.majority:majority;
       label(String(bigTotal),pad,y+46,{size:49,font:'song'});
@@ -246,6 +246,10 @@ const Proof = (() => {
             if(night&&(ni.undecided+ni.recount))countText+='*';
           }
         }
+        ctx.font=`${fonts[s.bodyFont][2]} 15px ${family(s.bodyFont)}`;
+        const leaderX1=x+19+ctx.measureText(parts[0]||'').width+7;
+        const leaderX2=x+column-12-ctx.measureText(countText).width-7;
+        if(leaderX2-leaderX1>14)add(`<path d="M${f(leaderX1)} ${f(y+11)}H${f(leaderX2)}" fill="none" stroke="${line}" stroke-width="1.1" stroke-dasharray="0.5 4.5" stroke-linecap="round"/>`);
         label(countText,x+column-12,y+15,{size:15,anchor:'end',fill:muted});
         rowHeight=Math.max(rowHeight,parts.length*19+7);
         col++;
@@ -263,6 +267,7 @@ const Proof = (() => {
       if(!seatLevelStatus)items.push(['note','手排/实座视图不逐席区分已判状态']);
       if(baseline&&(ni.undecided+ni.recount))items.push(['note','* 开票中，净增减为暂计']);
       let x=pad;
+      ctx.font=`${fonts[s.bodyFont][2]} 14px ${family(s.bodyFont)}`;
       for(const [kind,textValue] of items){
         if(kind==='solid')add(`<circle cx="${f(x+5)}" cy="${f(y+9)}" r="5.5" fill="${muted}"/>`);
         if(kind==='media')add(`<circle cx="${f(x+5)}" cy="${f(y+9)}" r="5.5" fill="none" stroke="${muted}" stroke-width="1.5" stroke-dasharray="3 2"/>`);
@@ -291,7 +296,7 @@ const Proof = (() => {
       if(s.note){if(s.sourceText)y+=4;paragraph(s.note,{size:13,fill:muted});}
       if(s.credit)paragraph(s.credit,{size:14,fill:muted});
     }
-    const height=Math.ceil(Math.max(news?1000:460,y+26));
+    const height=Math.ceil(Math.max(news?1000:460,y+40));
     const shape=s.transparent?'':`<rect width="${width}" height="${height}" fill="${s.bg}"/>`;
     const root=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${xml(s.title||'议席图')}"${editing?' class="is-editing"':''}>`;
     return {svg:root+shape+content.join('')+'</svg>',width,height,texts,pos,scale,ox,oy,chartY,chartBottom,total,majority,missing,night:ni};
